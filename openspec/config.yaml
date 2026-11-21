@@ -50,11 +50,11 @@ context: |
 
   Proceso: commits convencionales (feat|fix|docs|infra|refactor|test|chore;
   BREAKING → major) en español. Ramas: main = producción, dev = integración y
-  destino de los PR. Cada fusión en dev dispara la versión y el release:
-  version.yml espera la CI verde del commit, analiza los commits desde el último
-  tag, ejecuta scripts/bump.js y crea el tag vX.Y.Z; release.yml publica APK,
-  iOS sin firmar, Linux, Windows y la imagen Docker web en GHCR. main se actualiza
-  con un PR dev → main cuando se quiere congelar una versión.
+  destino de los PR. La versión se prepara desde dev con prepare-release.yml (CI
+  verde, bump semver con scripts/bump.js --no-tag y commit chore(release): vX.Y.Z,
+  sin tag). Al fusionar dev → main, release.yml crea el tag vX.Y.Z en main, publica
+  APK, iOS sin firmar, Linux, Windows y la imagen Docker web en GHCR, y sincroniza
+  main en dev.
 
   CREACIÓN DE CHANGES (obligatoria): todo change se crea con
   `scripts/new_change.sh <tipo> "<titulo>" [dev|feature]` (tipo: feature|bug|docs|
@@ -160,7 +160,8 @@ operations:
         Commitear en la rama de trabajo del change (dev o
         feature/<tipo>-<id8>-<slug>).
       - >-
-        El versionado lo dispara el workflow version.yml al fusionar en dev; no tocar
-        la versión a mano salvo decisión explícita del usuario.
+        La versión se prepara con prepare-release.yml desde dev y se publica al
+        fusionar en main; no tocar la versión a mano salvo decisión explícita del
+        usuario.
 githubCopilot:
   cloudAgent: true

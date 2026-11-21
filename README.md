@@ -180,8 +180,10 @@ La constitución completa y el flujo de trabajo están en [`AGENTS.md`](AGENTS.m
 
 ### CI/CD
 
-- `ci.yml`: gobernanza, formato, análisis, tests, commitlint y builds de comprobación.
-- `version.yml`: al fusionar en `dev`, espera CI verde, calcula el bump semver, crea el
-  tag y lanza el release.
-- `release.yml`: APK, iOS sin firmar, Linux, Windows, imagen web y proxy en GHCR, y
-  GitHub Releases.
+- `ci.yml`: gobernanza, formato, análisis, tests y commitlint; builds de comprobación en
+  `dev` y solo calidad en los PRs a `main`.
+- `prepare-release.yml` (manual, sobre `dev`): espera CI verde, calcula el bump semver y
+  crea el commit de versión sin tag.
+- `release.yml` (al fusionar en `main`): crea el tag `vX.Y.Z` en `main`, publica APK,
+  iOS sin firmar, Linux, Windows, imagen web y proxy en GHCR, y sincroniza `main` en
+  `dev`.
