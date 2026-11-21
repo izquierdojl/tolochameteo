@@ -86,9 +86,12 @@ decisión explícita del usuario y actualización de este documento.
   Acerca de.
 - **Servidor central (opcional)**: la clave de AEMET puede vivir en un VPS propio y
   el dispositivo solo guardar la URL y un token familiar. La URL por defecto es
-  `https://meteo.jlizquierdo.com`; la web usa el mismo origen. El proxy es de solo
-  lectura, exige el token en `/aemet-api` y `/aemet-sh`, no registra la clave ni las
-  query strings y limita las peticiones. Sin servidor, la clave local sigue disponible.
+  `https://meteo.jlizquierdo.com`; la web usa el mismo origen. Las compilaciones
+  nativas privadas inyectan el token desde el GitHub Secret `PROXY_TOKEN` con
+  `--dart-define`; la web pública lo pide una vez. El proxy es de solo lectura, exige
+  el token en `/aemet-api` y `/aemet-sh`, no registra la clave ni las query strings y
+  limita las peticiones. El token es extractable del APK: distribución privada, no
+  publicar binarios. Todo el tráfico público va por HTTPS.
 - **Privacidad**: no hay cuentas ni telemetría. La clave de AEMET (local o en el
   servidor), los favoritos y la ubicación no se envían a terceros. La ubicación se pide
   solo al pulsar «Cerca de mí» y no se guarda.
@@ -237,9 +240,11 @@ decisión explícita del usuario y actualización de este documento.
     un extra.
 11. El release de iOS queda sin firmar hasta que el usuario decida usar una cuenta Apple;
     no se promete instalación directa sin firma.
-12. El modo servidor central es opcional y privado: HTTPS, token familiar largo, proxy
-    de solo lectura, sin logs de clave ni query strings y sin exponer `AEMET_API_KEY` a
-    los dispositivos.
+12. El modo servidor central es opcional y privado: HTTPS obligatorio (salvo localhost),
+    HSTS, token familiar largo inyectado desde GitHub Secrets en compilaciones nativas,
+    proxy de solo lectura, sin logs de clave ni query strings y sin exponer
+    `AEMET_API_KEY` a los dispositivos. El token es extractable de los binarios: no se
+    publican APK fuera del círculo privado.
 
 ## 12. Estado y siguientes pasos
 

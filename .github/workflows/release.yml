@@ -47,7 +47,9 @@ jobs:
           fi
 
       - name: APK
-        run: flutter build apk --release
+        env:
+          PROXY_TOKEN: ${{ secrets.PROXY_TOKEN }}
+        run: flutter build apk --release --dart-define=PROXY_TOKEN="$PROXY_TOKEN"
 
       - name: Preparar APK
         run: |
@@ -82,7 +84,9 @@ jobs:
         run: flutter pub get
 
       - name: Build iOS sin firmar
-        run: flutter build ios --release --no-codesign
+        env:
+          PROXY_TOKEN: ${{ secrets.PROXY_TOKEN }}
+        run: flutter build ios --release --no-codesign --dart-define=PROXY_TOKEN="$PROXY_TOKEN"
 
       - name: Empaquetar iOS
         run: |
@@ -123,7 +127,9 @@ jobs:
         run: flutter pub get
 
       - name: Build Linux
-        run: flutter build linux --release
+        env:
+          PROXY_TOKEN: ${{ secrets.PROXY_TOKEN }}
+        run: flutter build linux --release --dart-define=PROXY_TOKEN="$PROXY_TOKEN"
 
       - name: Empaquetar Linux
         run: |
@@ -159,7 +165,9 @@ jobs:
         run: flutter pub get
 
       - name: Build Windows
-        run: flutter build windows --release
+        env:
+          PROXY_TOKEN: ${{ secrets.PROXY_TOKEN }}
+        run: flutter build windows --release --dart-define=PROXY_TOKEN="$env:PROXY_TOKEN"
 
       - name: Empaquetar Windows
         shell: pwsh

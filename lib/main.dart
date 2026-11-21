@@ -40,6 +40,7 @@ const _aemetServidorUrl = String.fromEnvironment(
   'AEMET_SERVER_URL',
   defaultValue: 'https://meteo.jlizquierdo.com',
 );
+const _proxyToken = String.fromEnvironment('PROXY_TOKEN', defaultValue: '');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -52,6 +53,7 @@ Future<void> main() async {
     cliente: cliente,
     apiBaseDirecta: _aemetApiBase,
     servidorPorDefecto: _aemetServidorUrl,
+    tokenPorDefecto: _proxyToken,
   );
   final favoritos = FavoritosController(repositorio: FavoritosRepositorio());
   final catalogo = Catalogo();

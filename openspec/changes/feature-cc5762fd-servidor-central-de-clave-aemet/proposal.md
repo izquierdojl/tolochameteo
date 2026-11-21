@@ -19,6 +19,10 @@ centralizarla y que los dispositivos solo guarden una URL y un token familiar.
 - Modo servidor en la app: Ajustes guarda URL y token familiar, aplica las bases
   `/aemet-api` y `/aemet-sh`, envía el token y deja de usar la clave local. La URL
   por defecto es `https://meteo.jlizquierdo.com`.
+- Las compilaciones nativas privadas inyectan `PROXY_TOKEN` desde un GitHub Secret en
+  tiempo de compilación (no en el código); la web pública pide el token una vez.
+- La app exige HTTPS para el servidor salvo localhost; Apache redirige a HTTPS y envía
+  HSTS; los contenedores solo escuchan en loopback.
 - La web con bases relativas activa el modo servidor automáticamente (mismo origen).
 - La previsión mantiene el XML público como alternativa si el servidor no responde.
 - Publicación de la imagen `ghcr.io/izquierdojl/tolochameteo-proxy` en el release.

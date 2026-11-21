@@ -57,6 +57,41 @@ SHALL NOT enviar ni almacenar la clave de AEMET en el dispositivo.
 - **WHEN** el token no coincide con el del servidor
 - **THEN** la app muestra un error específico de token y no uno de clave de AEMET
 
+### Requirement: Token incluido en las compilaciones privadas
+
+Las compilaciones nativas privadas SHALL incluir el token del proxy mediante
+configuración de compilación (GitHub Secret `PROXY_TOKEN`), no en el código fuente, para
+que la app funcione sin configuración manual. El token SHALL poder rotarse actualizando
+el secreto y reconstruyendo.
+
+#### Scenario: Primer arranque del APK privado
+
+- **WHEN** el usuario instala el APK privado de la familia
+- **THEN** la app ya apunta a `https://meteo.jlizquierdo.com` y lleva el token, sin
+  pedir configuración
+
+#### Scenario: Rotación del token
+
+- **WHEN** se cambia el token en el servidor y en el secreto de GitHub
+- **THEN** las compilaciones nuevas lo llevan y los dispositivos antiguos deben
+  actualizarse o introducir el nuevo token en Ajustes
+
+### Requirement: El servidor y el tráfico usan HTTPS
+
+La app SHALL rechazar URLs de servidor que no sean HTTPS salvo `localhost` para
+desarrollo. El despliegue SHALL redirigir HTTP a HTTPS, usar HSTS y mantener los
+contenedores escuchando solo en loopback.
+
+#### Scenario: URL HTTP remota
+
+- **WHEN** el usuario escribe `http://meteo.jlizquierdo.com` en Ajustes
+- **THEN** la app lo rechaza y pide una URL HTTPS
+
+#### Scenario: Acceso HTTP
+
+- **WHEN** un cliente visita `http://meteo.jlizquierdo.com`
+- **THEN** Apache lo redirige a HTTPS
+
 ### Requirement: Proxy de solo lectura y autenticado
 
 El proxy SHALL permitir solo `GET`/`HEAD` a las rutas AEMET acordadas, SHALL exigir el

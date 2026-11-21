@@ -17,6 +17,8 @@
 - [x] 2.5 Previsión/estaciones con servidor y fallback XML
 - [x] 2.6 Tests de cliente y configuración
 - [x] 2.7 URL por defecto `https://meteo.jlizquierdo.com` en nativo y mismo origen en web
+- [x] 2.8 Token inyectado desde el GitHub Secret en compilaciones nativas
+- [x] 2.9 Validación HTTPS del servidor (salvo localhost) y HSTS en Apache
 
 ## 3. Despliegue
 

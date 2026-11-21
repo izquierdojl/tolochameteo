@@ -72,11 +72,56 @@ void main() {
       cliente: AemetCliente(),
       apiBaseDirecta: 'https://opendata.aemet.es/opendata/api',
       servidorPorDefecto: 'https://meteo.jlizquierdo.com/',
+      tokenPorDefecto: 'token-familiar-1234',
     );
 
     await controlador.cargar();
     expect(controlador.usarServidor, isTrue);
     expect(controlador.servidorUrl, 'https://meteo.jlizquierdo.com');
+    expect(controlador.servidorToken, 'token-familiar-1234');
+  });
+
+  test('exige HTTPS salvo en localhost para probar', () async {
+    SharedPreferences.setMockInitialValues({});
+    final controlador = ConfiguracionController(
+      repositorio: ConfiguracionRepositorio(),
+      cliente: AemetCliente(),
+      apiBaseDirecta: 'https://opendata.aemet.es/opendata/api',
+    );
+    await controlador.cargar();
+
+    final httpRemoto = await controlador.guardarServidor(
+      activo: true,
+      url: 'http://meteo.test',
+      token: 'token-familiar-1234',
+    );
+    expect(httpRemoto, isFalse);
+    expect(controlador.mensajeServidor, contains('HTTPS'));
+
+    final httpLocal = await controlador.guardarServidor(
+      activo: true,
+      url: 'http://127.0.0.1:8082',
+      token: 'token-familiar-1234',
+    );
+    expect(httpLocal, isTrue);
+    expect(controlador.servidorUrl, 'http://127.0.0.1:8082');
+  });
+
+  test('usa el token de compilación si no hay token guardado', () async {
+    SharedPreferences.setMockInitialValues({
+      'flutter.servidor_activo': true,
+      'flutter.servidor_url': 'https://meteo.jlizquierdo.com',
+      'flutter.servidor_token': '',
+    });
+    final controlador = ConfiguracionController(
+      repositorio: ConfiguracionRepositorio(),
+      cliente: AemetCliente(),
+      apiBaseDirecta: 'https://opendata.aemet.es/opendata/api',
+      tokenPorDefecto: 'token-de-compilacion-1234',
+    );
+
+    await controlador.cargar();
+    expect(controlador.servidorToken, 'token-de-compilacion-1234');
   });
 
   test('autoactiva el servidor en la web con bases relativas', () async {

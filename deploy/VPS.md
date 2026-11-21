@@ -14,8 +14,9 @@ meteo.jlizquierdo.com
       /aemet-eltiempo/  → proxy
 ```
 
-La clave de AEMET vive solo en el `.env` del VPS. Los dispositivos guardan la URL
-y el token familiar, nunca la clave.
+La clave de AEMET vive solo en el `.env` del VPS. Las compilaciones nativas privadas
+llevan el token familiar embebido desde GitHub Secrets; la web lo pide una vez. Ningún
+dispositivo guarda la clave de AEMET. Todo el tráfico público va por HTTPS.
 
 ## 1. DNS y puertos
 
@@ -37,16 +38,43 @@ chmod 600 .env
 nano .env
 ```
 
-Rellena:
+Rellena el `.env` con la clave de AEMET y el **mismo token** que ya está configurado
+en el GitHub Secret `PROXY_TOKEN` (el que llevan las apps nativas):
 
 ```dotenv
 AEMET_API_KEY=eyJ...tu_clave_real...
-PROXY_TOKEN=<resultado de: openssl rand -hex 32>
+PROXY_TOKEN=<token_de_~/keystores/tolochameteo/proxy_token.txt>
 ALLOWED_ORIGIN=https://meteo.jlizquierdo.com
 MAX_REQUESTS_PER_MINUTE=120
 ```
 
-Guarda el token en tu gestor de contraseñas: lo necesitarán los móviles y la web.
+### Cómo obtener el token
+
+En tu máquina de desarrollo está en:
+
+```bash
+cat ~/keystores/tolochameteo/proxy_token.txt
+```
+
+También hay una plantilla con el token y un hueco para la clave de AEMET:
+
+```bash
+cat ~/keystores/tolochameteo/vps.env
+```
+
+Puedes copiarla al VPS y editar solo `AEMET_API_KEY`:
+
+```bash
+scp ~/keystores/tolochameteo/vps.env usuario@tu-vps:/tmp/vps.env
+ssh usuario@tu-vps
+sudo mv /tmp/vps.env /opt/tolochameteo/.env
+sudo chmod 600 /opt/tolochameteo/.env
+sudo nano /opt/tolochameteo/.env
+```
+
+No generes otro token si quieres que los APK ya publicados funcionen: el token del
+`.env` debe coincidir con el GitHub Secret `PROXY_TOKEN`. Si lo cambias, actualiza el
+secret, vuelve a publicar la app o escribe el nuevo token manualmente en Ajustes.
 
 Si las imágenes de GHCR son privadas, autentica Docker con un token que tenga
 `read:packages`:
@@ -108,22 +136,29 @@ curl -sS https://meteo.jlizquierdo.com/ | grep -o '<title>[^<]*</title>'
 
 ## 5. Configurar la app
 
-- Android/iOS/Linux/Windows: **Ajustes → Servidor central**. La URL por defecto ya es
-  `https://meteo.jlizquierdo.com`; pega el `PROXY_TOKEN` y pulsa **Probar servidor**.
-  Deja vacía la clave local de AEMET: en modo servidor no se usa.
-- Web: abre `https://meteo.jlizquierdo.com`, entra en Ajustes y pega el token. El
-  modo servidor se activa solo porque la web usa el mismo origen.
-- Si compilas un APK para la familia, puedes dejar la URL puesta:
+- Android/iOS/Linux/Windows: las releases nativas privadas ya llevan la URL
+  `https://meteo.jlizquierdo.com` y el token del proxy, inyectado desde el GitHub
+  Secret `PROXY_TOKEN`. No hay que configurar nada; en **Ajustes → Servidor central**
+  se puede comprobar que está activo.
+- Web: abre `https://meteo.jlizquierdo.com`, entra en Ajustes y pega el token una vez
+  por navegador. El modo servidor se activa solo porque la web usa el mismo origen.
+- Si compilas un APK manualmente y quieres que ya salga configurado:
   ```bash
   flutter build apk --release \
-    --dart-define=AEMET_SERVER_URL=https://meteo.jlizquierdo.com
+    --dart-define=AEMET_SERVER_URL=https://meteo.jlizquierdo.com \
+    --dart-define=PROXY_TOKEN="$(cat ~/keystores/tolochameteo/proxy_token.txt)"
   ```
-  El token se pega una vez en cada dispositivo; no se mete en el binario.
+  No commitees el token: pásalo solo por `--dart-define` o desde el secret de CI.
 
 ## 6. Seguridad y mantenimiento
 
 - No commitees `.env` ni la clave. El `.gitignore` ya lo excluye.
 - El proxy no registra la clave ni las query strings; solo método, ruta y estado.
+- Apache redirige HTTP a HTTPS y envía HSTS; los contenedores solo escuchan en
+  `127.0.0.1`. La app rechaza URLs `http://` salvo localhost para pruebas.
+- El token queda embebido en los APK/binarios nativos privados: cualquiera que tenga
+  el binario puede extraerlo. Es un token de acceso al proxy, no la clave de AEMET;
+  si se filtra, rótalo y actualiza el secret y las apps.
 - `PROXY_TOKEN` debe ser largo y aleatorio. Si un dispositivo se pierde, cámbialo:
   ```bash
   openssl rand -hex 32
