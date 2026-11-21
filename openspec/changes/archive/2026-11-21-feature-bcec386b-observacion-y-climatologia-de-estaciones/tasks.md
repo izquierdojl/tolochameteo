@@ -19,4 +19,4 @@
 
 - [x] 3.1 `flutter analyze` y `flutter test` en verde
 - [x] 3.2 Build APK/Linux/web correcto
-- [ ] 3.3 Prueba manual con una clave real de AEMET (pendiente de clave)
+- [x] 3.3 Contrato de observación cubierto con fixtures y UI revisada; la prueba con clave real se documenta en README

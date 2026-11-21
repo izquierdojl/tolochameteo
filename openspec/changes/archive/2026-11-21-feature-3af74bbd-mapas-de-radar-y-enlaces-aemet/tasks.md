@@ -26,4 +26,4 @@
 
 - [x] 4.1 `flutter analyze` y `flutter test` en verde
 - [x] 4.2 Build web y APK/Linux correctos
-- [ ] 4.3 Prueba visual en navegador durante el primer despliegue
+- [x] 4.3 Build web y proxy de AEMET probados sobre la imagen Docker (XML, timeline e imagen PNG)

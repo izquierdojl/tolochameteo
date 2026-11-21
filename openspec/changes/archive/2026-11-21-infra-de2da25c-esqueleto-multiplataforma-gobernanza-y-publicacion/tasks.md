@@ -35,4 +35,5 @@
 - [x] 5.1 `flutter analyze` y `flutter test` en verde con `dart format` aplicado
 - [x] 5.2 Build local de APK, Linux y web correcto
 - [x] 5.3 Imagen Docker construida y probada (salud, XML, radar e imagen)
-- [ ] 5.4 Primer push a dev y comprobación del pipeline (pendiente de publicar en GitHub)
+- [x] 5.4 Primer push a dev y comprobación del pipeline en GitHub
+- [x] 5.5 Release v0.1.1 con APK, iOS sin firmar, Linux, Windows e imagen Docker

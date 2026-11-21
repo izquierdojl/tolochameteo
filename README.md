@@ -36,6 +36,12 @@ Descarga el APK de la última release:
 Al estar fuera de Play Store, Android pedirá permitir la instalación desde el navegador
 o el gestor de archivos.
 
+> **Firma de release**: si no se han configurado los secretos `ANDROID_KEYSTORE_*`, el
+> APK se firma con la clave de depuración para que pueda probarse. Para producción, crea
+> un keystore y añade `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+> `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD` en GitHub → Settings → Secrets. No
+> commitees nunca el keystore.
+
 ### Linux y Windows
 
 - Linux: `tolochameteo-linux-x86_64.tar.gz` en la última release.
