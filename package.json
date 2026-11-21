@@ -1,6 +1,6 @@
 {
   "name": "tolochameteo",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Previsión y datos meteorológicos de AEMET, ágiles y claros (Flutter)",
   "engines": {
