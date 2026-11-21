@@ -78,6 +78,31 @@ AEMET OpenData:
 2. Pégala en **Ajustes → AEMET OpenData** y pulsa «Probar».
 3. Se guarda solo en el dispositivo.
 
+## Servidor central de clave AEMET (opcional)
+
+Si la app es para ti y tu familia, puedes dejar la clave de AEMET en un VPS y no
+tener que repetirla en cada dispositivo:
+
+- El servidor incluye un **proxy de solo lectura** (`server/proxy.mjs`) que añade
+  la clave de AEMET y exige un token familiar.
+- Los dispositivos solo guardan la URL y el token.
+- La previsión sigue teniendo el XML público como alternativa; las estaciones
+  necesitan el servidor o una clave local.
+
+Despliegue completo: [`deploy/VPS.md`](deploy/VPS.md). El `docker-compose.yml`
+levanta la web y el proxy en `127.0.0.1:8080` y `127.0.0.1:8081`; Apache publica
+`meteo.jlizquierdo.com` con HTTPS.
+
+En la app: **Ajustes → Servidor central**, URL del servidor, token familiar y
+**Probar servidor**. Si compilas para la familia, puedes fijar la URL:
+
+```bash
+flutter build apk --release \
+  --dart-define=AEMET_SERVER_URL=https://meteo.jlizquierdo.com
+```
+
+El token se pega una vez en cada dispositivo; nunca se mete en el binario.
+
 ## Datos y atribución
 
 - Previsión y observación: **AEMET** (OpenData y XML público). © AEMET. Autorizado el
@@ -147,5 +172,5 @@ La constitución completa y el flujo de trabajo están en [`AGENTS.md`](AGENTS.m
 - `ci.yml`: gobernanza, formato, análisis, tests, commitlint y builds de comprobación.
 - `version.yml`: al fusionar en `dev`, espera CI verde, calcula el bump semver, crea el
   tag y lanza el release.
-- `release.yml`: APK, iOS sin firmar, Linux, Windows, imagen Docker en GHCR y GitHub
-  Releases.
+- `release.yml`: APK, iOS sin firmar, Linux, Windows, imagen web y proxy en GHCR, y
+  GitHub Releases.

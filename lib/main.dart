@@ -36,6 +36,10 @@ const _aemetEltiempoBase = String.fromEnvironment(
   'AEMET_ELTIEMPO_BASE',
   defaultValue: 'https://www.aemet.es/es/api-eltiempo',
 );
+const _aemetServidorUrl = String.fromEnvironment(
+  'AEMET_SERVER_URL',
+  defaultValue: '',
+);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,6 +50,8 @@ Future<void> main() async {
   final configuracion = ConfiguracionController(
     repositorio: ConfiguracionRepositorio(),
     cliente: cliente,
+    apiBaseDirecta: _aemetApiBase,
+    servidorPorDefecto: _aemetServidorUrl,
   );
   final favoritos = FavoritosController(repositorio: FavoritosRepositorio());
   final catalogo = Catalogo();

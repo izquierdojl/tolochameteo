@@ -48,7 +48,8 @@ Funcionalidad de referencia:
 | UI | `material_ui` (Material de Flutter 3.50) + `cupertino_ui`; `flutter_svg` para la marca. |
 | Enlaces y versión | `url_launcher` y `package_info_plus`. |
 | Calidad | `flutter analyze` + `flutter test` + `dart format`; tests de parsers, cliente AEMET, catálogo y estados clave. |
-| Distribución | GitHub Releases (APK, iOS sin firmar, Linux y Windows) e imagen web en GHCR. |
+| Servidor central | `server/proxy.mjs` (Node 24, sin dependencias) con `AEMET_API_KEY` y `PROXY_TOKEN`; Docker Compose y Apache. |
+| Distribución | GitHub Releases (APK, iOS sin firmar, Linux y Windows) e imágenes web y proxy en GHCR. |
 
 Stack cerrado: **no se cambia de framework, librerías base ni gestor de paquetes** sin
 decisión explícita del usuario y actualización de este documento.
@@ -57,7 +58,8 @@ decisión explícita del usuario y actualización de este documento.
 
 - **Estructura**: `lib/app` (arranque, tema, shell) · `lib/core` (`api`, `catalogos`,
   `models`, `repositorios`, `servicios`, `utilidades`, `widgets`) ·
-  `lib/features/<feature>/` (`data/` + `ui/`).
+  `lib/features/<feature>/` (`data/` + `ui/`). El proxy central vive en `server/` y
+  el despliegue en `deploy/` (`VPS.md`, `apache-meteo.conf`).
 - **Sin lógica de negocio en widgets**: las pantallas llaman a controladores,
   repositorios o servicios; los parsers y cálculos son funciones puras y testeables.
 - **Tema centralizado** en `lib/app/theme` con la paleta pine/ochre/moss y una extensión
@@ -82,9 +84,13 @@ decisión explícita del usuario y actualización de este documento.
 - **Mapas**: OpenStreetMap (ODbL), RainViewer (radar global, uso personal/educativo con
   atribución) y composición de radares de AEMET. Atribución visible en el mapa y en
   Acerca de.
-- **Privacidad**: no hay cuentas, telemetría ni backend propio. La clave de AEMET y los
-  favoritos se guardan solo en el dispositivo. La ubicación se pide solo al pulsar
-  «Cerca de mí» y no se guarda.
+- **Servidor central (opcional)**: la clave de AEMET puede vivir en un VPS propio y
+  el dispositivo solo guardar la URL y un token familiar. El proxy es de solo lectura,
+  exige el token en `/aemet-api` y `/aemet-sh`, no registra la clave ni las query
+  strings y limita las peticiones. Sin servidor, la clave local sigue disponible.
+- **Privacidad**: no hay cuentas ni telemetría. La clave de AEMET (local o en el
+  servidor), los favoritos y la ubicación no se envían a terceros. La ubicación se pide
+  solo al pulsar «Cerca de mí» y no se guarda.
 - Atribución obligatoria: «© AEMET. Autorizado el uso de la información y su reproducción
   citando a AEMET como autora de la misma», «© OpenStreetMap contributors» y RainViewer.
 
@@ -156,6 +162,8 @@ decisión explícita del usuario y actualización de este documento.
   - **Linux** `tar.gz` y **Windows** `zip`.
   - **Imagen Docker web** en `ghcr.io/izquierdojl/tolochameteo` con etiquetas `latest`,
     `vX.Y.Z` y el SHA del commit.
+  - **Imagen del proxy** en `ghcr.io/izquierdojl/tolochameteo-proxy` con las mismas
+    etiquetas.
 - Los assets usan nombres estables para permitir enlaces de descarga directa:
   `https://github.com/izquierdojl/tolochameteo/releases/latest/download/tolochameteo.apk`,
   `tolochameteo-linux-x86_64.tar.gz`, `tolochameteo-windows-x64.zip` y
@@ -177,12 +185,15 @@ decisión explícita del usuario y actualización de este documento.
 - `release.yml`: jobs Android, iOS (macOS, sin firma), Linux, Windows, Docker (web) y
   publicador de GitHub Releases. Los binarios de escritorio se empaquetan con nombres
   estables y checksums SHA-256.
-- **Docker**: `Dockerfile` multi-stage (Flutter web + nginx). Se publica en GitHub
-  Container Registry. Ejemplo de instalación:
+- **Docker**: `Dockerfile` multi-stage (Flutter web + nginx) e imagen del proxy. Se
+  publican en GitHub Container Registry. Ejemplo de instalación:
   `docker run --rm -p 8080:80 ghcr.io/izquierdojl/tolochameteo:latest`.
-- **Sin backend de aplicación**: la imagen Docker sirve la app web y un proxy nginx de
-  solo lectura hacia AEMET para evitar CORS (no almacena datos ni registra la clave); no
-  hay cuentas ni telemetría.
+- **VPS con Apache**: `docker-compose.yml` levanta web y proxy en `127.0.0.1`; Apache
+  publica `meteo.jlizquierdo.com` con HTTPS y enruta `/aemet-*` al proxy. Guía en
+  `deploy/VPS.md`.
+- **Sin backend de datos**: la imagen web sirve la app estática y el proxy de solo
+  lectura añade la clave de AEMET y exige el token familiar. No almacena datos, no
+  registra la clave ni las query strings y no hay cuentas ni telemetría.
 
 ## 10. Entorno de desarrollo
 
@@ -198,14 +209,17 @@ decisión explícita del usuario y actualización de este documento.
   por USB con `adb`.
 - Web: `flutter run -d chrome` o `flutter build web --release`; Docker:
   `docker build -t tolochameteo:local .`.
+- Proxy local: `AEMET_API_KEY=... PROXY_TOKEN=... node server/proxy.mjs` (puerto 8081).
+- App con servidor por defecto:
+  `flutter build apk --release --dart-define=AEMET_SERVER_URL=https://meteo.jlizquierdo.com`.
 
 ## 11. Advisories (acuerdos que no se renegocian)
 
 1. Multiplataforma de verdad: Android, iOS, Linux y Windows; la web/Docker es una vía de
    instalación fácil, no un backend.
 2. Privacidad primero: la clave de AEMET, los favoritos y la ubicación no salen del
-   dispositivo; sin cuentas, sin telemetría, sin backend de datos. El contenedor web
-   incluye solo un proxy inverso de lectura para AEMET.
+   dispositivo; sin cuentas, sin telemetría, sin backend de datos. El despliegue web
+   incluye solo un proxy de lectura para AEMET.
 3. Atribución visible de AEMET, OpenStreetMap y RainViewer; los mapas son opcionales y
    requieren conexión.
 4. Un change = una capacidad; changes pequeños y archivados pronto.
@@ -222,13 +236,16 @@ decisión explícita del usuario y actualización de este documento.
     un extra.
 11. El release de iOS queda sin firmar hasta que el usuario decida usar una cuenta Apple;
     no se promete instalación directa sin firma.
+12. El modo servidor central es opcional y privado: HTTPS, token familiar largo, proxy
+    de solo lectura, sin logs de clave ni query strings y sin exponer `AEMET_API_KEY` a
+    los dispositivos.
 
 ## 12. Estado y siguientes pasos
 
 Capacidades entregadas: esqueleto multiplataforma, tema y shell Tolocha, favoritos,
 catálogos locales de municipios y estaciones, previsión diaria y horaria, observación y
 climatología de estaciones, mapas de radar (RainViewer y AEMET), búsqueda por provincia,
-comunidad y cercanía, ajustes, CI/CD y publicación.
+comunidad y cercanía, ajustes, modo servidor central de clave AEMET, CI/CD y publicación.
 
 Siguientes pasos posibles (cada uno como change nuevo): avisos meteorológicos CAP,
 predicción de playas y montaña, satélite y rayos embebidos, mapas offline, notificaciones

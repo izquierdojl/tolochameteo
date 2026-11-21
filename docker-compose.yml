@@ -1,0 +1,16 @@
+services:
+  web:
+    image: ghcr.io/izquierdojl/tolochameteo:latest
+    container_name: tolochameteo-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+
+  proxy:
+    image: ghcr.io/izquierdojl/tolochameteo-proxy:latest
+    container_name: tolochameteo-proxy
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:8081:8081"

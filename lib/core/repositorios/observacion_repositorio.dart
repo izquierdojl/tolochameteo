@@ -14,7 +14,7 @@ class ObservacionRepositorio {
       CacheTemporal(duracion: const Duration(minutes: 30));
 
   Future<List<Observacion>> estacion(String idema) async {
-    if (!_api.tieneClave) {
+    if (!_api.puedeConsultarApi) {
       throw const AemetError(TipoErrorAemet.sinClave);
     }
     final guardadas = _cacheObservaciones.obtener(idema);
@@ -35,7 +35,7 @@ class ObservacionRepositorio {
     String idema, {
     int dias = 7,
   }) async {
-    if (!_api.tieneClave) {
+    if (!_api.puedeConsultarApi) {
       throw const AemetError(TipoErrorAemet.sinClave);
     }
     final clave = '$idema:$dias';

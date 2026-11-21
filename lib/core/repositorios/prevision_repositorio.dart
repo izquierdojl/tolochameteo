@@ -21,7 +21,8 @@ class PrevisionRepositorio {
   );
 
   Future<PrevisionMunicipio> diaria(Municipio municipio) async {
-    final clave = 'diaria:${municipio.id}:${_api.tieneClave ? 'api' : 'xml'}';
+    final clave =
+        'diaria:${municipio.id}:${_api.puedeConsultarApi ? 'api' : 'xml'}';
     final guardada = _cache.obtener(clave);
     if (guardada != null) return guardada;
 
@@ -37,7 +38,8 @@ class PrevisionRepositorio {
   }
 
   Future<PrevisionMunicipio> horaria(Municipio municipio) async {
-    final clave = 'horaria:${municipio.id}:${_api.tieneClave ? 'api' : 'xml'}';
+    final clave =
+        'horaria:${municipio.id}:${_api.puedeConsultarApi ? 'api' : 'xml'}';
     final guardada = _cache.obtener(clave);
     if (guardada != null) return guardada;
 
@@ -57,7 +59,7 @@ class PrevisionRepositorio {
     required Future<PrevisionMunicipio> Function() api,
     required Future<PrevisionMunicipio> Function() xml,
   }) async {
-    if (_api.tieneClave) {
+    if (_api.puedeConsultarApi) {
       try {
         return await api();
       } on AemetError {

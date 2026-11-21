@@ -30,6 +30,8 @@ comprobar 'AEMET OpenData y XML público' 'las fuentes de datos acordadas'
 comprobar 'OpenStreetMap' 'la atribución de mapas libres'
 comprobar 'CREACIÓN DE CHANGES' 'las reglas de creación de changes'
 comprobar 'Docker' 'la publicación de la imagen Docker'
+comprobar '[Ss]ervidor central' 'la regla del servidor central'
+comprobar 'proxy de solo lectura' 'la regla del proxy de solo lectura'
 
 if [[ "$ERRORES" -gt 0 ]]; then
   echo "check_openspec_config: la configuración personalizada de OpenSpec se ha perdido." >&2
