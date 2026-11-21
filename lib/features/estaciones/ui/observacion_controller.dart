@@ -41,18 +41,22 @@ class ObservacionController extends ChangeNotifier {
     _cargando = true;
     _error = null;
     notifyListeners();
+
     try {
-      final resultados = await Future.wait([
-        _repositorio.estacion(estacion.id),
-        _repositorio.climatologia(estacion.id),
-      ]);
-      if (_estacion?.id == estacion.id) {
-        _observaciones = resultados[0] as List<Observacion>;
-        _climatologia = resultados[1] as List<ObservacionDiaria>;
-      }
+      final observaciones = await _repositorio.estacion(estacion.id);
+      if (_estacion?.id == estacion.id) _observaciones = observaciones;
     } on AemetError catch (error) {
       if (_estacion?.id == estacion.id) _error = error.mensaje;
-    } finally {
+    }
+
+    try {
+      final climatologia = await _repositorio.climatologia(estacion.id);
+      if (_estacion?.id == estacion.id) _climatologia = climatologia;
+    } on AemetError catch (error) {
+      if (_estacion?.id == estacion.id) _error ??= error.mensaje;
+    }
+
+    if (_estacion?.id == estacion.id) {
       _cargando = false;
       notifyListeners();
     }

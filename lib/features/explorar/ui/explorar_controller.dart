@@ -15,8 +15,10 @@ class ExplorarController extends ChangeNotifier {
   }) : _catalogo = catalogo,
        _ubicacion = ubicacion,
        _favoritos = favoritos {
-    _favoritos.addListener(notifyListeners);
+    _favoritos.addListener(_alCambiarFavoritos);
   }
+
+  void _alCambiarFavoritos() => notifyListeners();
 
   final Catalogo _catalogo;
   final ServicioUbicacion _ubicacion;
@@ -146,7 +148,7 @@ class ExplorarController extends ChangeNotifier {
 
   @override
   void dispose() {
-    _favoritos.removeListener(notifyListeners);
+    _favoritos.removeListener(_alCambiarFavoritos);
     super.dispose();
   }
 }

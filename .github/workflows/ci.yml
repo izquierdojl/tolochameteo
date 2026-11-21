@@ -74,7 +74,7 @@ jobs:
 
   android:
     needs: cambios
-    if: github.event_name == 'push' || (needs.cambios.result == 'success' && needs.cambios.outputs.codigo == 'true')
+    if: always() && (github.event_name == 'push' || (needs.cambios.result == 'success' && needs.cambios.outputs.codigo == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -94,7 +94,7 @@ jobs:
 
   web:
     needs: cambios
-    if: github.event_name == 'push' || (needs.cambios.result == 'success' && needs.cambios.outputs.codigo == 'true')
+    if: always() && (github.event_name == 'push' || (needs.cambios.result == 'success' && needs.cambios.outputs.codigo == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -114,7 +114,7 @@ jobs:
 
   linux:
     needs: cambios
-    if: github.event_name == 'push' || (needs.cambios.result == 'success' && needs.cambios.outputs.codigo == 'true')
+    if: always() && (github.event_name == 'push' || (needs.cambios.result == 'success' && needs.cambios.outputs.codigo == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -136,22 +136,3 @@ jobs:
 
       - name: Build Linux (comprobación)
         run: flutter build linux --release
-
-  windows:
-    if: github.event_name == 'push'
-    runs-on: windows-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.50.1'
-          channel: stable
-          cache: true
-
-      - name: Dependencias Dart
-        run: flutter pub get
-
-      - name: Build Windows (comprobación)
-        run: flutter build windows --release

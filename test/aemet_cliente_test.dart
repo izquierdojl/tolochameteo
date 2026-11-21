@@ -55,6 +55,41 @@ void main() {
     expect((datos.first as Map<String, dynamic>)['nombre'], 'Madrid');
   });
 
+  test(
+    'en modo proxy usa rutas relativas y reescribe la URL de datos',
+    () async {
+      var peticiones = 0;
+      final cliente = AemetCliente(
+        apiKey: 'clave-de-prueba',
+        baseUrl: '/aemet-api',
+        clienteHttp: MockClient((peticion) async {
+          peticiones++;
+          if (peticiones == 1) {
+            expect(peticion.url.path, '/aemet-api/maestro/municipio/28079');
+            return http.Response(
+              jsonEncode({
+                'descripcion': 'exito',
+                'estado': 200,
+                'datos': 'https://opendata.aemet.es/opendata/sh/abc123',
+              }),
+              200,
+            );
+          }
+          expect(peticion.url.path, '/aemet-sh/abc123');
+          return http.Response(
+            jsonEncode([
+              {'id': '28079', 'nombre': 'Madrid'},
+            ]),
+            200,
+          );
+        }),
+      );
+
+      await cliente.probarClave();
+      expect(peticiones, 2);
+    },
+  );
+
   test('traduce el estado 401 del sobre', () async {
     final cliente = AemetCliente(
       apiKey: 'clave-invalida',
