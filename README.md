@@ -95,8 +95,9 @@ tener que repetirla en cada dispositivo:
   necesitan el servidor o una clave local.
 
 Despliegue completo: [`deploy/VPS.md`](deploy/VPS.md). El `docker-compose.yml`
-levanta la web y el proxy en `127.0.0.1:8080` y `127.0.0.1:8081`; Apache publica
-`meteo.jlizquierdo.com` con HTTPS.
+levanta la web y el proxy en `127.0.0.1:8080` y `127.0.0.1:8081`; si solo quieres
+el proxy (sin web), usa `docker-compose.proxy.yml` con el puerto reservado
+`127.0.0.1:22304`.
 
 En la app: **Ajustes → Servidor central** permite comprobar la URL y el token. En
 las releases nativas ya vienen configurados; la web pide el token una vez.

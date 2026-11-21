@@ -26,6 +26,7 @@
 - [x] 3.2 `deploy/apache-meteo.conf` con rutas `/aemet-*` antes de `/`
 - [x] 3.3 `deploy/VPS.md` con DNS, TLS, pruebas y rotación
 - [x] 3.4 `.env.example` y publicación de la imagen del proxy en release
+- [x] 3.5 `docker-compose.proxy.yml` para usar el subdominio solo como proxy, sin web
 
 ## 4. Verificación
 

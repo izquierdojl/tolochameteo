@@ -25,6 +25,39 @@ dispositivo guarda la clave de AEMET. Todo el tráfico público va por HTTPS.
 
 ## 2. Desplegar los contenedores
 
+### Variante solo proxy (sin web)
+
+Si el subdominio solo se usa para que la app obtenga la clave de AEMET, no
+despliegues el contenedor web. Usa `docker-compose.proxy.yml`:
+
+```bash
+cd /opt/tolochameteo
+cp .env.example .env
+chmod 600 .env
+nano .env
+
+docker compose -f docker-compose.proxy.yml up -d
+docker compose -f docker-compose.proxy.yml ps
+curl http://127.0.0.1:22304/healthz
+```
+
+Apache debe enviar todo a `127.0.0.1:22304`:
+
+```apache
+ProxyPreserveHost On
+ProxyPass        / http://127.0.0.1:22304/
+ProxyPassReverse / http://127.0.0.1:22304/
+```
+
+La raíz `/` devolverá 404: es normal, solo existen `/aemet-*` y `/healthz`.
+La app usa `https://meteo.jlizquierdo.com` (443) y Apache reenvía a 22304.
+
+### Variante web + proxy
+
+Si además quieres servir la app web, usa el `docker-compose.yml` completo y
+enruta `/` a la web y `/aemet-*` al proxy (ver más abajo).
+
+
 El repositorio es **privado**. Clónalo con tu clave SSH o con un token de acceso:
 
 ```bash
