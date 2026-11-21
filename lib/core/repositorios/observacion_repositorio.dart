@@ -4,9 +4,16 @@ import '../models/observacion.dart';
 import '../utilidades/cache.dart';
 
 class ObservacionRepositorio {
-  ObservacionRepositorio({required AemetCliente api}) : _api = api;
+  ObservacionRepositorio({
+    required AemetCliente api,
+    DateTime Function()? reloj,
+  }) : _api = api,
+       _reloj = reloj ?? DateTime.now;
+
+  static const retrasoPublicacionAemet = Duration(days: 4);
 
   final AemetCliente _api;
+  final DateTime Function() _reloj;
   final CacheTemporal<List<Observacion>> _cacheObservaciones = CacheTemporal(
     duracion: const Duration(minutes: 5),
   );
@@ -42,8 +49,12 @@ class ObservacionRepositorio {
     final guardadas = _cacheClimatologia.obtener(clave);
     if (guardadas != null) return guardadas;
 
-    final hasta = DateTime.now();
-    final desde = hasta.subtract(Duration(days: dias + 4));
+    final hasta = _reloj();
+    final desde = hasta.subtract(
+      Duration(days: dias - 1) +
+          retrasoPublicacionAemet +
+          const Duration(days: 2),
+    );
     final datos = await _api.climatologiaDiaria(idema, desde, hasta);
     final valores =
         datos

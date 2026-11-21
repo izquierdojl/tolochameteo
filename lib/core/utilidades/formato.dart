@@ -19,6 +19,38 @@ String formatearDiaSemana(DateTime fecha) =>
 String formatearDiaCorto(DateTime fecha) =>
     capitalizar(DateFormat('EEE d', 'es_ES').format(fecha));
 
+String formatearDiaMes(DateTime fecha) =>
+    DateFormat("d 'de' MMMM", 'es_ES').format(fecha);
+
+String formatearRangoDias(DateTime desde, DateTime hasta) {
+  var inicio = DateTime(desde.year, desde.month, desde.day);
+  var fin = DateTime(hasta.year, hasta.month, hasta.day);
+  if (inicio.isAfter(fin)) {
+    final intercambio = inicio;
+    inicio = fin;
+    fin = intercambio;
+  }
+
+  final diaInicio = DateFormat('EEEE d', 'es_ES').format(inicio);
+  final diaFin = DateFormat('EEEE d', 'es_ES').format(fin);
+  final mesInicio = DateFormat('MMMM', 'es_ES').format(inicio);
+  final mesFin = DateFormat('MMMM', 'es_ES').format(fin);
+
+  if (inicio.year == fin.year &&
+      inicio.month == fin.month &&
+      inicio.day == fin.day) {
+    return 'El $diaInicio de $mesInicio';
+  }
+  if (inicio.year == fin.year && inicio.month == fin.month) {
+    return 'Del $diaInicio al $diaFin de $mesFin';
+  }
+  if (inicio.year == fin.year) {
+    return 'Del $diaInicio de $mesInicio al $diaFin de $mesFin';
+  }
+  return 'Del $diaInicio de $mesInicio de ${inicio.year} '
+      'al $diaFin de $mesFin de ${fin.year}';
+}
+
 String formatearHora(DateTime fecha) =>
     DateFormat('HH:mm', 'es_ES').format(fecha);
 

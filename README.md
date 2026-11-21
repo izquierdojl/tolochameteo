@@ -17,7 +17,8 @@ Docker** para abrirla o instalarla fácilmente en cualquier equipo.
 - **Previsión por horas (48 h)** con gráfico de temperatura y precipitación y tabla
   completa.
 - **Estaciones**: observación de las últimas horas y climatología diaria de los
-  últimos días.
+  últimos días; AEMET publica los datos validados con unos cuatro días de retraso y
+  la app lo indica.
 - **Mapas**: radar de lluvia animado de RainViewer, composición de radares de AEMET
   sobre OpenStreetMap y acceso a los mapas oficiales de AEMET (radar, satélite,
   rayos y avisos).
