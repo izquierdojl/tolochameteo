@@ -16,10 +16,40 @@ String formatearFechaLarga(DateTime fecha) =>
 String formatearDiaSemana(DateTime fecha) =>
     capitalizar(DateFormat('EEEE', 'es_ES').format(fecha));
 
+String formatearDiaCorto(DateTime fecha) =>
+    capitalizar(DateFormat('EEE d', 'es_ES').format(fecha));
+
 String formatearHora(DateTime fecha) =>
     DateFormat('HH:mm', 'es_ES').format(fecha);
 
 String formatearHoraCorta(int hora) => '${hora.toString().padLeft(2, '0')}:00';
+
+bool esMismoDia(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+String formatearDiaRelativo(DateTime fecha, {DateTime? referencia}) {
+  final hoy = referencia ?? DateTime.now();
+  final manana = DateTime(hoy.year, hoy.month, hoy.day + 1);
+  final ayer = DateTime(hoy.year, hoy.month, hoy.day - 1);
+  final patron = fecha.year == hoy.year
+      ? "EEEE d 'de' MMMM"
+      : "EEEE d 'de' MMMM 'de' y";
+  final dia = DateFormat(patron, 'es_ES').format(fecha);
+  if (esMismoDia(fecha, hoy)) return 'Hoy, $dia';
+  if (esMismoDia(fecha, manana)) return 'Mañana, $dia';
+  if (esMismoDia(fecha, ayer)) return 'Ayer, $dia';
+  return capitalizar(dia);
+}
+
+String formatearHoraConDia(DateTime fecha, {DateTime? referencia}) {
+  final hoy = referencia ?? DateTime.now();
+  final manana = DateTime(hoy.year, hoy.month, hoy.day + 1);
+  final ayer = DateTime(hoy.year, hoy.month, hoy.day - 1);
+  if (esMismoDia(fecha, hoy)) return 'Hoy ${formatearHora(fecha)}';
+  if (esMismoDia(fecha, manana)) return 'Mañana ${formatearHora(fecha)}';
+  if (esMismoDia(fecha, ayer)) return 'Ayer ${formatearHora(fecha)}';
+  return '${formatearDiaCorto(fecha)}, ${formatearHora(fecha)}';
+}
 
 String formatearTemperatura(double? valor) {
   if (valor == null) return '—';
@@ -108,15 +138,11 @@ String formatearActualizado(DateTime? fecha) {
 
 String formatearHoraDato(DateTime fecha) {
   final hoy = DateTime.now();
-  final ayer = hoy.subtract(const Duration(days: 1));
-  if (fecha.year == hoy.year &&
-      fecha.month == hoy.month &&
-      fecha.day == hoy.day) {
+  final ayer = DateTime(hoy.year, hoy.month, hoy.day - 1);
+  if (esMismoDia(fecha, hoy)) {
     return 'Hoy ${formatearHora(fecha)}';
   }
-  if (fecha.year == ayer.year &&
-      fecha.month == ayer.month &&
-      fecha.day == ayer.day) {
+  if (esMismoDia(fecha, ayer)) {
     return 'Ayer ${formatearHora(fecha)}';
   }
   return '${formatearFechaCorta(fecha)} ${formatearHora(fecha)}';

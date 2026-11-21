@@ -31,6 +31,40 @@ class GraficoHoras extends StatelessWidget {
     final ancho = math.max(340.0, horas.length * 26.0);
     final colores = tema.colorScheme;
 
+    Widget etiquetaEje(double valor, {required bool conHora}) {
+      final indice = valor.round();
+      if (indice < 0 || indice >= horas.length) {
+        return const SizedBox.shrink();
+      }
+      final fecha = horas[indice].fechaHora;
+      final estilo = tema.textTheme.labelSmall?.copyWith(
+        color: colores.onSurfaceVariant,
+      );
+      if (fecha.hour == 0) {
+        final dia = Text(
+          formatearDiaCorto(fecha),
+          style: estilo?.copyWith(fontWeight: FontWeight.w700),
+        );
+        return Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: conHora
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    dia,
+                    Text('00h', style: estilo),
+                  ],
+                )
+              : dia,
+        );
+      }
+      if (indice % 6 != 0) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text('${fecha.hour}h', style: estilo),
+      );
+    }
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
@@ -102,25 +136,10 @@ class GraficoHoras extends StatelessWidget {
                         bottomTitles: AxisTitles(
                           sideTitles: SideTitles(
                             showTitles: true,
-                            reservedSize: 26,
-                            interval: 6,
-                            getTitlesWidget: (valor, meta) {
-                              final indice = valor.round();
-                              if (indice < 0 || indice >= horas.length) {
-                                return const SizedBox.shrink();
-                              }
-                              return Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Text(
-                                  formatearHoraCorta(
-                                    horas[indice].fechaHora.hour,
-                                  ),
-                                  style: tema.textTheme.labelSmall?.copyWith(
-                                    color: colores.onSurfaceVariant,
-                                  ),
-                                ),
-                              );
-                            },
+                            reservedSize: 40,
+                            interval: 1,
+                            getTitlesWidget: (valor, meta) =>
+                                etiquetaEje(valor, conHora: true),
                           ),
                         ),
                       ),
@@ -155,7 +174,7 @@ class GraficoHoras extends StatelessWidget {
                                 : null;
                             final texto = hora == null
                                 ? '${punto.y.round()}°'
-                                : '${formatearHora(hora.fechaHora)} · ${punto.y.round()}°';
+                                : '${formatearHoraConDia(hora.fechaHora)} · ${punto.y.round()}°';
                             return LineTooltipItem(
                               texto,
                               TextStyle(
@@ -200,7 +219,7 @@ class GraficoHoras extends StatelessWidget {
                             return BarTooltipItem(
                               hora == null
                                   ? formatearPrecipitacion(barra.toY)
-                                  : '${formatearHora(hora.fechaHora)}\n${formatearPrecipitacion(barra.toY)}',
+                                  : '${formatearHoraConDia(hora.fechaHora)}\n${formatearPrecipitacion(barra.toY)}',
                               TextStyle(
                                 color: colores.onInverseSurface,
                                 fontSize: 12,
@@ -223,20 +242,10 @@ class GraficoHoras extends StatelessWidget {
                         bottomTitles: AxisTitles(
                           sideTitles: SideTitles(
                             showTitles: true,
-                            reservedSize: 18,
-                            interval: 6,
-                            getTitlesWidget: (valor, meta) {
-                              final indice = valor.round();
-                              if (indice < 0 || indice >= horas.length) {
-                                return const SizedBox.shrink();
-                              }
-                              return Text(
-                                '${horas[indice].fechaHora.hour}h',
-                                style: tema.textTheme.labelSmall?.copyWith(
-                                  color: colores.onSurfaceVariant,
-                                ),
-                              );
-                            },
+                            reservedSize: 30,
+                            interval: 1,
+                            getTitlesWidget: (valor, meta) =>
+                                etiquetaEje(valor, conHora: false),
                           ),
                         ),
                       ),
