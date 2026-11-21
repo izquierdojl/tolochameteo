@@ -18,7 +18,8 @@ Docker** para abrirla o instalarla fácilmente en cualquier equipo.
   completa.
 - **Estaciones**: observación de las últimas horas y climatología diaria de los
   últimos días; AEMET publica los datos validados con unos cuatro días de retraso y
-  la app lo indica.
+  la app lo indica. Incluye un resumen provisional de los días recientes, separado de
+  los datos validados.
 - **Mapas**: radar de lluvia animado de RainViewer, composición de radares de AEMET
   sobre OpenStreetMap y acceso a los mapas oficiales de AEMET (radar, satélite,
   rayos y avisos).

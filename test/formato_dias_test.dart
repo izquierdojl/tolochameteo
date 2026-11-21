@@ -81,4 +81,9 @@ void main() {
       '${formatearFechaCorta(anterior)} 08:00',
     );
   });
+
+  test('formatearVelocidadMs usa m/s y deja guion si falta', () {
+    expect(formatearVelocidadMs(11.6666), '11,7 m/s');
+    expect(formatearVelocidadMs(null), '—');
+  });
 }

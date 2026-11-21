@@ -50,7 +50,7 @@ void main() {
       find.byKey(const ValueKey('tabla-climatologia-periodo')),
     );
     expect(periodo.data, 'Del jueves 12 al miércoles 18 de noviembre');
-    expect(find.text('Últimos días'), findsOneWidget);
+    expect(find.text('Climatología validada'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('tabla-climatologia-aviso')),
       findsOneWidget,
@@ -90,6 +90,6 @@ void main() {
     await tester.pumpWidget(montar(const TablaClimatologia(dias: [])));
 
     expect(find.byType(Card), findsNothing);
-    expect(find.text('Últimos días'), findsNothing);
+    expect(find.text('Climatología validada'), findsNothing);
   });
 }

@@ -44,6 +44,10 @@ context: |
   © AEMET, © OpenStreetMap contributors (ODbL) y RainViewer. Los mapas requieren
   conexión; la app debe explicarlo y seguir siendo útil sin ellos.
 
+  El resumen diario provisional de los últimos días se obtiene del endpoint público
+  de la web de AEMET (`/es/api-eltiempo/udat/tablas-graficas/diario/...`), sin clave,
+  y se etiqueta como provisional; no sustituye a la climatología validada.
+
   Proceso: commits convencionales (feat|fix|docs|infra|refactor|test|chore;
   BREAKING → major) en español. Ramas: main = producción, dev = integración y
   destino de los PR. Cada fusión en dev dispara la versión y el release:

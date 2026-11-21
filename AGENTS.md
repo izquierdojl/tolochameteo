@@ -78,6 +78,10 @@ decisión explícita del usuario y actualización de este documento.
   la UI.
 - **Observación y climatología**: AEMET OpenData; requieren la clave gratuita. Sin clave
   se explica cómo obtenerla y qué se puede hacer sin ella.
+- **Resumen diario provisional**: se obtiene del endpoint público de la web de AEMET
+  (`/es/api-eltiempo/udat/tablas-graficas/diario/...`), sin clave. La app lo muestra
+  separado y etiquetado como provisional; no sustituye a la climatología validada y en
+  web se sirve por la ruta `/aemet-eltiempo` del proxy.
 - **Catálogos locales**: municipios del INE/IGN (dataset `spanish-cities-info`, con
   coordenadas) y estaciones del inventario de AEMET (instantánea versionada). Permiten
   buscar por nombre, provincia, comunidad y cercanía sin depender de la API.

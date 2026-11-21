@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'app/shell/shell_pantalla.dart';
 import 'app/theme/app_theme.dart';
 import 'core/api/aemet_cliente.dart';
+import 'core/api/aemet_eltiempo_cliente.dart';
 import 'core/api/aemet_xml_cliente.dart';
 import 'core/catalogos/catalogo.dart';
 import 'core/repositorios/observacion_repositorio.dart';
@@ -48,6 +49,7 @@ Future<void> main() async {
 
   final cliente = AemetCliente(baseUrl: _aemetApiBase);
   final xml = AemetXmlCliente(baseUrl: _aemetXmlBase);
+  final eltiempo = AemetEltiempoCliente(baseUrl: _aemetEltiempoBase);
   final configuracion = ConfiguracionController(
     repositorio: ConfiguracionRepositorio(),
     cliente: cliente,
@@ -65,7 +67,10 @@ Future<void> main() async {
   ]);
 
   final previsionRepositorio = PrevisionRepositorio(api: cliente, xml: xml);
-  final observacionRepositorio = ObservacionRepositorio(api: cliente);
+  final observacionRepositorio = ObservacionRepositorio(
+    api: cliente,
+    eltiempo: eltiempo,
+  );
   final prevision = PrevisionController(repositorio: previsionRepositorio);
   final observacion = ObservacionController(
     repositorio: observacionRepositorio,

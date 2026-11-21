@@ -42,7 +42,7 @@ class TablaClimatologia extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'Últimos días',
+                    'Climatología validada',
                     style: tema.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),

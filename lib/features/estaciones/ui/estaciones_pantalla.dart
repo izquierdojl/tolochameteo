@@ -11,7 +11,7 @@ import '../../configuracion/ui/configuracion_controller.dart';
 import '../../favoritos/ui/favoritos_controller.dart';
 import '../../prevision/ui/widgets/grafico_horas.dart';
 import 'observacion_controller.dart';
-import 'widgets/tabla_climatologia.dart';
+import 'widgets/seccion_climatologia.dart';
 
 class EstacionesPantalla extends StatefulWidget {
   const EstacionesPantalla({
@@ -315,7 +315,11 @@ class _ContenidoEstacion extends StatelessWidget {
         ],
         _TablaObservaciones(observaciones: controlador.observaciones),
         const SizedBox(height: 12),
-        TablaClimatologia(dias: controlador.climatologia),
+        SeccionClimatologia(
+          diasValidados: controlador.climatologia,
+          diasRecientes: controlador.diasRecientes,
+          elaboradoReciente: controlador.elaboradoReciente,
+        ),
         if (controlador.error != null) ...[
           const SizedBox(height: 12),
           EstadoError(

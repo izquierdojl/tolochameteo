@@ -121,6 +121,11 @@ String formatearRacha(double? valor) {
   return '${_numero.format(valor)} km/h';
 }
 
+String formatearVelocidadMs(double? valor) {
+  if (valor == null) return '—';
+  return '${_numero.format(valor)} m/s';
+}
+
 String formatearCota(double? valor) {
   if (valor == null) return '—';
   return '${_numero.format(valor)} m';
