@@ -95,7 +95,9 @@ class _InicioPantallaState extends State<InicioPantalla> {
               alAccion: () => widget.alExplorar(TipoFavorito.municipio),
             )
           else ...[
-            if (!config.tieneApiKey && favoritos.estaciones.isNotEmpty) ...[
+            if (!config.usarServidor &&
+                !config.tieneApiKey &&
+                favoritos.estaciones.isNotEmpty) ...[
               Card(
                 color: tema.colorScheme.secondaryContainer,
                 child: ListTile(

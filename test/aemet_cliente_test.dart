@@ -26,12 +26,137 @@ void main() {
     );
   });
 
+  test('rechaza un texto que no es una clave JWT sin llamar a AEMET', () async {
+    final cliente = AemetCliente(
+      apiKey: 'TOLOCHAMETEO Aplicación móvil que consulta la previsión',
+      clienteHttp: MockClient((_) async {
+        fail('No debería llamar a AEMET con una clave con formato inválido');
+      }),
+    );
+
+    expect(
+      () => cliente.probarClave(),
+      throwsA(
+        isA<AemetError>().having(
+          (error) => error.tipo,
+          'tipo',
+          TipoErrorAemet.claveInvalida,
+        ),
+      ),
+    );
+    expect(
+      AemetCliente.tieneFormatoDeClave(
+        'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.firma',
+      ),
+      isTrue,
+    );
+    expect(AemetCliente.tieneFormatoDeClave('texto con espacios'), isFalse);
+  });
+
+  test('detecta la página HTML de rechazo de AEMET', () async {
+    final cliente = AemetCliente(
+      apiKey: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.firma',
+      clienteHttp: MockClient(
+        (_) async => http.Response(
+          '<html><head><title>Request Rejected</title></head></html>',
+          200,
+          headers: {'content-type': 'text/html; charset=utf-8'},
+        ),
+      ),
+    );
+
+    expect(
+      () => cliente.probarClave(),
+      throwsA(
+        isA<AemetError>().having(
+          (error) => error.tipo,
+          'tipo',
+          TipoErrorAemet.rechazo,
+        ),
+      ),
+    );
+  });
+
+  test(
+    'en modo servidor no envía clave local y usa el token familiar',
+    () async {
+      var peticiones = 0;
+      final cliente = AemetCliente(
+        baseUrl: 'https://meteo.test/aemet-api',
+        baseUrlDatos: 'https://meteo.test/aemet-sh',
+        token: 'token-familiar-de-prueba',
+        claveEnServidor: true,
+        clienteHttp: MockClient((peticion) async {
+          peticiones++;
+          expect(
+            peticion.headers['x-tolocha-token'],
+            'token-familiar-de-prueba',
+          );
+          expect(peticion.url.queryParameters.containsKey('api_key'), isFalse);
+          if (peticiones == 1) {
+            expect(
+              peticion.url.path,
+              '/aemet-api/prediccion/especifica/municipio/diaria/28079',
+            );
+            return http.Response(
+              jsonEncode({
+                'descripcion': 'exito',
+                'estado': 200,
+                'datos': 'https://opendata.aemet.es/opendata/sh/abc123',
+              }),
+              200,
+            );
+          }
+          expect(peticion.url.path, '/aemet-sh/abc123');
+          return http.Response(
+            jsonEncode([
+              {'id': '28079', 'nombre': 'Madrid'},
+            ]),
+            200,
+          );
+        }),
+      );
+
+      await cliente.probarClave();
+      expect(peticiones, 2);
+    },
+  );
+
+  test('traduce el rechazo de token del servidor', () async {
+    final cliente = AemetCliente(
+      baseUrl: 'https://meteo.test/aemet-api',
+      token: 'token-corto',
+      claveEnServidor: true,
+      clienteHttp: MockClient(
+        (_) async => http.Response(
+          jsonEncode({'error': 'token'}),
+          401,
+          headers: {'x-tolocha-error': 'token'},
+        ),
+      ),
+    );
+
+    expect(
+      () => cliente.probarClave(),
+      throwsA(
+        isA<AemetError>().having(
+          (error) => error.tipo,
+          'tipo',
+          TipoErrorAemet.tokenServidor,
+        ),
+      ),
+    );
+  });
+
   test('sigue el sobre de dos pasos de AEMET', () async {
     final cliente = AemetCliente(
-      apiKey: 'clave-de-prueba',
+      apiKey: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.firma',
       clienteHttp: MockClient((peticion) async {
         if (peticion.url.host == 'opendata.aemet.es') {
-          expect(peticion.url.queryParameters['api_key'], 'clave-de-prueba');
+          expect(
+            peticion.url.queryParameters['api_key'],
+            'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.firma',
+          );
           return http.Response(
             jsonEncode({
               'descripcion': 'exito',
@@ -60,12 +185,15 @@ void main() {
     () async {
       var peticiones = 0;
       final cliente = AemetCliente(
-        apiKey: 'clave-de-prueba',
+        apiKey: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.firma',
         baseUrl: '/aemet-api',
         clienteHttp: MockClient((peticion) async {
           peticiones++;
           if (peticiones == 1) {
-            expect(peticion.url.path, '/aemet-api/maestro/municipio/28079');
+            expect(
+              peticion.url.path,
+              '/aemet-api/prediccion/especifica/municipio/diaria/28079',
+            );
             return http.Response(
               jsonEncode({
                 'descripcion': 'exito',
@@ -92,7 +220,7 @@ void main() {
 
   test('traduce el estado 401 del sobre', () async {
     final cliente = AemetCliente(
-      apiKey: 'clave-invalida',
+      apiKey: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.firma',
       clienteHttp: MockClient(
         (_) async => http.Response(
           jsonEncode({'descripcion': 'petición no autorizada', 'estado': 401}),

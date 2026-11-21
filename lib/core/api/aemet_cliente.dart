@@ -10,16 +10,33 @@ class AemetCliente {
     http.Client? clienteHttp,
     this.apiKey = '',
     this.baseUrl = 'https://opendata.aemet.es/opendata/api',
+    this.baseUrlDatos = '',
+    this.token = '',
+    this.claveEnServidor = false,
   }) : _http = clienteHttp ?? http.Client();
 
   static const _tiempoMaximo = Duration(seconds: 30);
 
   final http.Client _http;
-  final String baseUrl;
+  String baseUrl;
+  String baseUrlDatos;
+  String token;
+  bool claveEnServidor;
   String apiKey;
 
   bool get tieneClave => apiKey.trim().isNotEmpty;
+  bool get puedeConsultarApi => claveEnServidor || tieneClave;
   bool get usaProxy => !Uri.parse(baseUrl).hasScheme;
+
+  static bool tieneFormatoDeClave(String clave) {
+    final limpia = clave.trim();
+    if (limpia.isEmpty) return false;
+    if (RegExp(r'\s').hasMatch(limpia)) return false;
+    final partes = limpia.split('.');
+    return limpia.startsWith('eyJ') &&
+        partes.length == 3 &&
+        partes.every((parte) => parte.isNotEmpty);
+  }
 
   Future<List<dynamic>> prediccionDiaria(String municipio) =>
       _datos('/prediccion/especifica/municipio/diaria/$municipio');
@@ -48,7 +65,8 @@ class AemetCliente {
 
   Future<List<dynamic>> maestroMunicipios() => _datos('/maestro/municipios');
 
-  Future<void> probarClave() => _datos('/maestro/municipio/28079');
+  Future<void> probarClave() =>
+      _datos('/prediccion/especifica/municipio/diaria/28079');
 
   String _fechaApi(DateTime fecha) {
     final texto =
@@ -59,18 +77,29 @@ class AemetCliente {
   }
 
   Future<List<dynamic>> _datos(String ruta) {
+    if (claveEnServidor) {
+      return _solicitarDatos(ruta, null);
+    }
     final clave = apiKey.trim();
     if (clave.isEmpty) {
       throw const AemetError(TipoErrorAemet.sinClave);
     }
+    if (!tieneFormatoDeClave(clave)) {
+      throw const AemetError(TipoErrorAemet.claveInvalida);
+    }
     return _solicitarDatos(ruta, clave);
   }
 
-  Future<List<dynamic>> _solicitarDatos(String ruta, String clave) async {
-    final respuesta = await _get(
-      _uri(ruta).replace(queryParameters: {'api_key': clave}),
-    );
+  Future<List<dynamic>> _solicitarDatos(String ruta, String? clave) async {
+    var uri = _uri(ruta);
+    if (clave != null) {
+      uri = uri.replace(queryParameters: {'api_key': clave});
+    }
+    final respuesta = await _get(uri);
     final cuerpo = limpiarBom(decodificarBytes(respuesta.bodyBytes));
+    if (cuerpo.trimLeft().startsWith('<')) {
+      throw const AemetError(TipoErrorAemet.rechazo);
+    }
 
     dynamic sobre;
     try {
@@ -96,6 +125,9 @@ class AemetCliente {
 
     final respuestaDatos = await _get(_uriDatos(datosUrl));
     final textoDatos = limpiarBom(decodificarBytes(respuestaDatos.bodyBytes));
+    if (textoDatos.trimLeft().startsWith('<')) {
+      throw const AemetError(TipoErrorAemet.rechazo);
+    }
     if (textoDatos.trim().isEmpty) {
       throw const AemetError(TipoErrorAemet.formato);
     }
@@ -122,17 +154,29 @@ class AemetCliente {
   }
 
   Uri _uriDatos(String datosUrl) {
-    if (!usaProxy) {
-      return Uri.parse(
-        datosUrl.startsWith('http') ? datosUrl : 'https://$datosUrl',
-      );
-    }
     final uri = Uri.tryParse(
       datosUrl.startsWith('http') ? datosUrl : 'https://$datosUrl',
     );
     if (uri == null) {
       return _uri('/');
     }
+
+    if (baseUrlDatos.isNotEmpty) {
+      final base = baseUrlDatos.endsWith('/')
+          ? baseUrlDatos.substring(0, baseUrlDatos.length - 1)
+          : baseUrlDatos;
+      final consulta = uri.hasQuery ? '?${uri.query}' : '';
+      if (uri.path.startsWith('/opendata/api')) {
+        final ruta = uri.path.substring('/opendata/api'.length);
+        return _resolverUri('$base$ruta$consulta');
+      }
+      if (uri.path.startsWith('/opendata/sh')) {
+        final ruta = uri.path.substring('/opendata/sh'.length);
+        return _resolverUri('$base$ruta$consulta');
+      }
+    }
+
+    if (!usaProxy) return uri;
     final proxySh = baseUrl.endsWith('-api')
         ? '${baseUrl.substring(0, baseUrl.length - 4)}-sh'
         : '/aemet-sh';
@@ -144,15 +188,29 @@ class AemetCliente {
     if (uri.path.startsWith('/opendata/sh')) {
       final ruta = uri.path.substring('/opendata/sh'.length);
       final consulta = uri.hasQuery ? '?${uri.query}' : '';
-      return Uri.base.resolve('$proxySh$ruta$consulta');
+      return _resolverUri('$proxySh$ruta$consulta');
     }
     return uri;
   }
 
+  Uri _resolverUri(String texto) {
+    final uri = Uri.parse(texto);
+    return uri.hasScheme ? uri : Uri.base.resolve(texto);
+  }
+
   Future<http.Response> _get(Uri url) async {
     try {
-      final respuesta = await _http.get(url).timeout(_tiempoMaximo);
+      final cabeceras = <String, String>{
+        'accept': 'application/json',
+        if (token.trim().isNotEmpty) 'x-tolocha-token': token.trim(),
+      };
+      final respuesta = await _http
+          .get(url, headers: cabeceras)
+          .timeout(_tiempoMaximo);
       if (respuesta.statusCode == 401 || respuesta.statusCode == 403) {
+        if (respuesta.headers['x-tolocha-error'] == 'token') {
+          throw const AemetError(TipoErrorAemet.tokenServidor);
+        }
         throw const AemetError(TipoErrorAemet.noAutorizado);
       }
       if (respuesta.statusCode == 404) {

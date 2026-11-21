@@ -30,6 +30,13 @@ context: |
   a los mapas oficiales de AEMET; búsqueda de municipios y estaciones por nombre,
   provincia, comunidad autónoma y proximidad (GPS).
 
+  Servidor central (opcional): para uso privado/familiar, la clave de AEMET puede
+  vivir en un VPS con un proxy de solo lectura (server/proxy.mjs) que exige un token
+  familiar; las apps guardan solo la URL y el token. La URL por defecto es
+  `https://meteo.jlizquierdo.com`; la web usa el mismo origen. El proxy no registra la
+  clave ni las query strings, y las apps sin servidor pueden seguir usando la clave
+  local o el XML público para la previsión.
+
   Datos: previsión con AEMET OpenData cuando hay clave y, si no, con el XML
   público de AEMET; observación y climatología requieren la clave gratuita de
   AEMET OpenData. La clave y los favoritos se guardan solo en el dispositivo. No
@@ -98,7 +105,7 @@ rules:
     - >-
       Respetar la estructura: lib/app (tema, shell) · lib/core (api, catálogos,
       modelos, repositorios, servicios, utilidades, widgets) ·
-      lib/features/<feature> (data + ui).
+      lib/features/<feature> (data + ui) · server (proxy) · deploy (VPS y Apache).
     - >-
       Sin lógica de negocio en widgets: las pantallas llaman a controladores,
       repositorios o servicios.
@@ -114,6 +121,10 @@ rules:
     - >-
       Los mapas son una capa opcional: ninguna ruta de código debe fallar si el
       radar o las teselas no responden.
+    - >-
+      El modo servidor central es opcional: la clave de AEMET vive en el servidor,
+      las apps guardan solo la URL y el token familiar, y el proxy de solo lectura
+      no registra la clave ni las query strings.
   tasks:
     - >-
       Cada tarea termina con flutter analyze + flutter test en verde.

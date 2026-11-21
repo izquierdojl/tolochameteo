@@ -34,7 +34,10 @@ class _EstacionesPantallaState extends State<EstacionesPantalla> {
       if (!mounted) return;
       final controlador = context.read<ObservacionController>();
       final favoritos = context.read<FavoritosController>();
-      if (controlador.estacion == null && favoritos.estaciones.isNotEmpty) {
+      final config = context.read<ConfiguracionController>();
+      if (controlador.estacion == null &&
+          favoritos.estaciones.isNotEmpty &&
+          (config.tieneApiKey || config.usarServidor)) {
         controlador.seleccionar(favoritos.estaciones.first.aEstacion());
       }
     });
@@ -48,6 +51,9 @@ class _EstacionesPantallaState extends State<EstacionesPantalla> {
     final tema = Theme.of(context);
     final estacion = controlador.estacion;
     final favoritosEstaciones = favoritos.estaciones;
+    final necesitaClaveLocal = !config.usarServidor && !config.tieneApiKey;
+    final necesitaTokenServidor =
+        config.usarServidor && config.servidorToken.trim().isEmpty;
 
     return RefreshIndicator(
       onRefresh: controlador.recargar,
@@ -84,14 +90,26 @@ class _EstacionesPantallaState extends State<EstacionesPantalla> {
             ],
           ),
           const SizedBox(height: 12),
-          if (!config.tieneApiKey) ...[
+          if (necesitaClaveLocal) ...[
             EstadoVacio(
               icono: Icons.vpn_key_outlined,
               titulo: 'Clave de AEMET necesaria',
               mensaje:
                   'La previsión funciona sin clave, pero las observaciones de '
                   'las estaciones necesitan una clave gratuita de AEMET '
-                  'OpenData. Se guarda solo en este dispositivo.',
+                  'OpenData o un servidor central configurado.',
+              accionTexto: 'Abrir Ajustes',
+              alAccion: widget.alAjustes,
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (necesitaTokenServidor) ...[
+            EstadoVacio(
+              icono: Icons.dns_outlined,
+              titulo: 'Token del servidor necesario',
+              mensaje:
+                  'El modo servidor está activo, pero falta el token familiar '
+                  'para consultar las estaciones.',
               accionTexto: 'Abrir Ajustes',
               alAccion: widget.alAjustes,
             ),
@@ -164,7 +182,7 @@ class _EstacionesPantallaState extends State<EstacionesPantalla> {
               },
             ),
             const SizedBox(height: 12),
-            if (config.tieneApiKey)
+            if (!necesitaClaveLocal && !necesitaTokenServidor)
               _ContenidoEstacion(controlador: controlador),
           ],
         ],

@@ -59,6 +59,9 @@ jobs:
       - name: Verificación
         run: bash scripts/verificar.sh
 
+      - name: Sintaxis del proxy
+        run: node --check server/proxy.mjs
+
       - uses: actions/setup-node@v4
         if: github.event_name == 'pull_request'
         with:

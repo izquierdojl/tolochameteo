@@ -50,13 +50,16 @@ class InicioController extends ChangeNotifier {
   }
 
   void _alCambiarConfiguracion() {
-    if (_configuracion.tieneApiKey != _ultimaClave) {
-      _ultimaClave = _configuracion.tieneApiKey;
+    final firma =
+        '${_configuracion.tieneApiKey}|${_configuracion.usarServidor}|'
+        '${_configuracion.servidorUrl}|${_configuracion.servidorToken}';
+    if (firma != _ultimaFirmaConfiguracion) {
+      _ultimaFirmaConfiguracion = firma;
       cargar();
     }
   }
 
-  bool? _ultimaClave;
+  String? _ultimaFirmaConfiguracion;
 
   Future<void> cargar() async {
     final generacion = ++_generacion;
@@ -91,7 +94,7 @@ class InicioController extends ChangeNotifier {
   }
 
   Future<void> _cargarEstacion(Favorito favorito, int generacion) async {
-    if (!_configuracion.tieneApiKey) {
+    if (!_configuracion.tieneApiKey && !_configuracion.usarServidor) {
       _sinClave = true;
       return;
     }
