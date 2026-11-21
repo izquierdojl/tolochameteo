@@ -1,0 +1,71 @@
+# Spec Delta
+
+## Purpose
+
+Muestra lo que han medido realmente las estaciones de AEMET: condiciones actuales,
+evolución de las últimas horas y resumen climatológico de los últimos días.
+
+## ADDED Requirements
+
+### Requirement: Observación actual de una estación
+
+La app SHALL mostrar la observación más reciente de una estación con temperatura,
+sensación, humedad, presión, viento, racha, precipitación, nieve, visibilidad e
+insolación cuando AEMET los publique, junto con la hora del dato.
+
+#### Scenario: Estación con datos completos
+
+- **WHEN** el usuario abre una estación con observación reciente
+- **THEN** la tarjeta «Ahora» muestra los valores y la hora del último dato
+
+#### Scenario: Campos ausentes
+
+- **WHEN** AEMET no publica visibilidad o insolación para una estación
+- **THEN** la app muestra «—» en esos campos y el resto sigue visible
+
+### Requirement: Últimas horas
+
+La app SHALL mostrar la evolución de las últimas horas de la estación con una tabla y un
+gráfico de temperatura y precipitación.
+
+#### Scenario: Serie horaria
+
+- **WHEN** AEMET devuelve varias horas
+- **THEN** la app muestra la serie ordenada y la hora local de cada observación
+
+### Requirement: Climatología diaria de los últimos días
+
+La app SHALL mostrar hasta siete días de valores climatológicos diarios validados:
+temperatura media, mínima y máxima, precipitación, viento medio y racha.
+
+#### Scenario: Datos con retraso
+
+- **WHEN** la climatología llega con varios días de retraso
+- **THEN** la app muestra los últimos días disponibles y avisa del retraso
+
+### Requirement: Clave de AEMET necesaria
+
+La app SHALL requerir la clave de AEMET OpenData para consultar estaciones y SHALL
+explicar en español cómo obtenerla y dónde configurarla. Sin clave no SHALL hacer
+peticiones de observación.
+
+#### Scenario: Sin clave
+
+- **WHEN** el usuario abre Estaciones sin clave
+- **THEN** la app muestra una tarjeta explicativa con el botón «Abrir Ajustes» y no llama
+  a AEMET
+
+#### Scenario: Clave rechazada
+
+- **WHEN** AEMET devuelve 401 para la observación
+- **THEN** la app muestra un error accionable y mantiene la previsión disponible
+
+### Requirement: Favoritos de estaciones
+
+La app SHALL permitir guardar una estación como favorita y abrirla directamente desde
+Inicio o desde el selector de Estaciones.
+
+#### Scenario: Abrir desde Inicio
+
+- **WHEN** el usuario pulsa una estación favorita en Inicio
+- **THEN** se abre la pantalla de Estaciones con esa estación seleccionada
