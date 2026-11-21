@@ -5,27 +5,31 @@ import 'aemet_error.dart';
 import 'codificacion.dart';
 
 class AemetXmlCliente {
-  AemetXmlCliente({http.Client? clienteHttp})
-    : _http = clienteHttp ?? http.Client();
+  AemetXmlCliente({
+    http.Client? clienteHttp,
+    this.baseUrl = 'https://www.aemet.es/xml',
+  }) : _http = clienteHttp ?? http.Client();
 
-  static const _base = 'https://www.aemet.es/xml';
   static const _tiempoMaximo = Duration(seconds: 30);
 
   final http.Client _http;
+  final String baseUrl;
 
   Future<XmlDocument> prediccionDiaria(String municipio) async =>
       XmlDocument.parse(
-        await _texto('$_base/municipios/localidad_$municipio.xml'),
+        await _texto('$baseUrl/municipios/localidad_$municipio.xml'),
       );
 
   Future<XmlDocument> prediccionHoraria(String municipio) async =>
       XmlDocument.parse(
-        await _texto('$_base/municipios_h/localidad_h_$municipio.xml'),
+        await _texto('$baseUrl/municipios_h/localidad_h_$municipio.xml'),
       );
 
   Future<String> _texto(String url) async {
     try {
-      final respuesta = await _http.get(Uri.parse(url)).timeout(_tiempoMaximo);
+      final uri = Uri.parse(url);
+      final destino = uri.hasScheme ? uri : Uri.base.resolve(url);
+      final respuesta = await _http.get(destino).timeout(_tiempoMaximo);
       if (respuesta.statusCode == 404) {
         throw const AemetError(TipoErrorAemet.noEncontrado);
       }

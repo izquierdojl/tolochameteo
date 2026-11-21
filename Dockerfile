@@ -1,6 +1,30 @@
 # syntax=docker/dockerfile:1
 
-FROM ghcr.io/cirruslabs/flutter:3.50.1 AS build
+# Flutter 3.50.1 fijado para que la web de la imagen coincida con el CI.
+FROM --platform=linux/amd64 debian:bookworm-slim AS build
+
+ARG FLUTTER_VERSION=3.50.1
+ENV FLUTTER_HOME=/opt/flutter
+ENV PATH="${FLUTTER_HOME}/bin:${PATH}"
+ENV PUB_CACHE=/root/.pub-cache
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      curl \
+      git \
+      unzip \
+      xz-utils \
+      zip \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
+      -o /tmp/flutter.tar.xz \
+    && tar -xJf /tmp/flutter.tar.xz -C /opt \
+    && rm /tmp/flutter.tar.xz \
+    && git config --global --add safe.directory "${FLUTTER_HOME}" \
+    && flutter config --no-analytics \
+    && flutter --version
 
 WORKDIR /app
 
@@ -8,7 +32,16 @@ COPY pubspec.yaml pubspec.lock ./
 RUN flutter pub get
 
 COPY . .
-RUN flutter build web --release --base-href /
+
+# La imagen web usa el proxy de solo lectura de nginx para AEMET porque el
+# navegador no puede llamar a AEMET directamente (no envía cabeceras CORS).
+ARG AEMET_API_BASE=/aemet-api
+ARG AEMET_XML_BASE=/aemet-xml
+ARG AEMET_ELTIEMPO_BASE=/aemet-eltiempo
+RUN flutter build web --release --base-href / \
+    --dart-define=AEMET_API_BASE=${AEMET_API_BASE} \
+    --dart-define=AEMET_XML_BASE=${AEMET_XML_BASE} \
+    --dart-define=AEMET_ELTIEMPO_BASE=${AEMET_ELTIEMPO_BASE}
 
 FROM nginx:1.29-alpine
 
@@ -18,7 +51,7 @@ COPY --from=build /app/build/web /usr/share/nginx/html
 EXPOSE 80
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1
+  CMD wget -q -O /dev/null http://127.0.0.1/healthz || exit 1
 
 LABEL org.opencontainers.image.title="TolochaMeteo" \
       org.opencontainers.image.description="Previsión y datos meteorológicos de AEMET" \

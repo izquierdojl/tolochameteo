@@ -24,12 +24,25 @@ import 'features/favoritos/ui/favoritos_controller.dart';
 import 'features/inicio/ui/inicio_controller.dart';
 import 'features/prevision/ui/prevision_controller.dart';
 
+const _aemetApiBase = String.fromEnvironment(
+  'AEMET_API_BASE',
+  defaultValue: 'https://opendata.aemet.es/opendata/api',
+);
+const _aemetXmlBase = String.fromEnvironment(
+  'AEMET_XML_BASE',
+  defaultValue: 'https://www.aemet.es/xml',
+);
+const _aemetEltiempoBase = String.fromEnvironment(
+  'AEMET_ELTIEMPO_BASE',
+  defaultValue: 'https://www.aemet.es/es/api-eltiempo',
+);
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('es_ES');
 
-  final cliente = AemetCliente();
-  final xml = AemetXmlCliente();
+  final cliente = AemetCliente(baseUrl: _aemetApiBase);
+  final xml = AemetXmlCliente(baseUrl: _aemetXmlBase);
   final configuracion = ConfiguracionController(
     repositorio: ConfiguracionRepositorio(),
     cliente: cliente,
@@ -62,7 +75,7 @@ Future<void> main() async {
   );
   final mapas = MapasController(
     rainViewer: RainViewerCliente(),
-    aemet: AemetRadarCliente(),
+    aemet: AemetRadarCliente(baseUrl: _aemetEltiempoBase),
   );
 
   runApp(

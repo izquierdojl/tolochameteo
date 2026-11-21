@@ -180,8 +180,9 @@ decisión explícita del usuario y actualización de este documento.
 - **Docker**: `Dockerfile` multi-stage (Flutter web + nginx). Se publica en GitHub
   Container Registry. Ejemplo de instalación:
   `docker run --rm -p 8080:80 ghcr.io/izquierdojl/tolochameteo:latest`.
-- **Sin backend**: la imagen Docker solo sirve la app web estática; no hay cuentas,
-  telemetría ni proxy de datos.
+- **Sin backend de aplicación**: la imagen Docker sirve la app web y un proxy nginx de
+  solo lectura hacia AEMET para evitar CORS (no almacena datos ni registra la clave); no
+  hay cuentas ni telemetría.
 
 ## 10. Entorno de desarrollo
 
@@ -203,7 +204,8 @@ decisión explícita del usuario y actualización de este documento.
 1. Multiplataforma de verdad: Android, iOS, Linux y Windows; la web/Docker es una vía de
    instalación fácil, no un backend.
 2. Privacidad primero: la clave de AEMET, los favoritos y la ubicación no salen del
-   dispositivo; sin cuentas, sin telemetría, sin backend.
+   dispositivo; sin cuentas, sin telemetría, sin backend de datos. El contenedor web
+   incluye solo un proxy inverso de lectura para AEMET.
 3. Atribución visible de AEMET, OpenStreetMap y RainViewer; los mapas son opcionales y
    requieren conexión.
 4. Un change = una capacidad; changes pequeños y archivados pronto.

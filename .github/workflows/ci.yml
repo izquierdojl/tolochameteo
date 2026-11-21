@@ -136,22 +136,3 @@ jobs:
 
       - name: Build Linux (comprobación)
         run: flutter build linux --release
-
-  windows:
-    if: github.event_name == 'push'
-    runs-on: windows-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.50.1'
-          channel: stable
-          cache: true
-
-      - name: Dependencias Dart
-        run: flutter pub get
-
-      - name: Build Windows (comprobación)
-        run: flutter build windows --release

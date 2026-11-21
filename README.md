@@ -53,8 +53,9 @@ con Xcode y un perfil propio.
 docker run --rm -p 8080:80 ghcr.io/izquierdojl/tolochameteo:latest
 ```
 
-Abre <http://localhost:8080>. La imagen es la app web estática servida por nginx; no
-hay backend, cuentas ni telemetría. También puede construirse en local:
+Abre <http://localhost:8080>. La imagen sirve la app web con nginx e incluye un proxy
+de solo lectura hacia AEMET para evitar las restricciones CORS del navegador; no hay
+backend de datos, cuentas ni telemetría. También puede construirse en local:
 
 ```bash
 docker build -t tolochameteo:local .

@@ -36,13 +36,21 @@ class MarcoRainViewer {
 }
 
 class MarcoAemet {
-  const MarcoAemet({required this.fecha, required this.fichero});
+  const MarcoAemet({
+    required this.fecha,
+    required this.fichero,
+    required this.baseUrl,
+  });
 
   final DateTime fecha;
   final String fichero;
+  final String baseUrl;
 
-  String get url =>
-      'https://www.aemet.es/es/api-eltiempo/radar/imagen-radar/compo/$fichero';
+  String get url {
+    final texto = '$baseUrl/radar/imagen-radar/compo/$fichero';
+    final uri = Uri.parse(texto);
+    return uri.hasScheme ? texto : Uri.base.resolve(texto).toString();
+  }
 }
 
 class RainViewerCliente {
@@ -103,12 +111,13 @@ class RainViewerCliente {
 }
 
 class AemetRadarCliente {
-  AemetRadarCliente({http.Client? clienteHttp})
-    : _http = clienteHttp ?? http.Client();
-
-  static const _base = 'https://www.aemet.es/es/api-eltiempo';
+  AemetRadarCliente({
+    http.Client? clienteHttp,
+    this.baseUrl = 'https://www.aemet.es/es/api-eltiempo',
+  }) : _http = clienteHttp ?? http.Client();
 
   final http.Client _http;
+  final String baseUrl;
   final CacheTemporal<List<MarcoAemet>> _cache = CacheTemporal(
     duracion: const Duration(minutes: 5),
   );
@@ -122,7 +131,7 @@ class AemetRadarCliente {
 
     try {
       final respuesta = await _http
-          .get(Uri.parse('$_base/radar/timeline/compo/PB'))
+          .get(_uri('/radar/timeline/compo/PB'))
           .timeout(const Duration(seconds: 20));
       if (respuesta.statusCode != 200) {
         throw AemetError(
@@ -143,7 +152,9 @@ class AemetRadarCliente {
         final fecha = DateTime.tryParse(mapa['Fecha']?.toString() ?? '');
         final fichero = mapa['Nombre fichero']?.toString();
         if (fecha == null || fichero == null) continue;
-        marcos.add(MarcoAemet(fecha: fecha, fichero: fichero));
+        marcos.add(
+          MarcoAemet(fecha: fecha, fichero: fichero, baseUrl: baseUrl),
+        );
       }
       marcos.sort((a, b) => a.fecha.compareTo(b.fecha));
       _cache.guardar('marcos', marcos);
@@ -155,13 +166,22 @@ class AemetRadarCliente {
     }
   }
 
+  Uri _uri(String ruta) {
+    final base = baseUrl.endsWith('/')
+        ? baseUrl.substring(0, baseUrl.length - 1)
+        : baseUrl;
+    final texto = '$base$ruta';
+    final uri = Uri.parse(texto);
+    return uri.hasScheme ? uri : Uri.base.resolve(texto);
+  }
+
   Future<LimitesRadar> bounds(String fichero) async {
     final guardados = _cacheBounds.obtener('compo');
     if (guardados != null) return guardados;
 
     try {
       final respuesta = await _http
-          .get(Uri.parse('$_base/radar/bounds-radar/compo/$fichero'))
+          .get(_uri('/radar/bounds-radar/compo/$fichero'))
           .timeout(const Duration(seconds: 20));
       if (respuesta.statusCode != 200) {
         throw AemetError(
