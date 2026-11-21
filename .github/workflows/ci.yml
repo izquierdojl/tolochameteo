@@ -74,7 +74,7 @@ jobs:
 
   android:
     needs: cambios
-    if: github.event_name == 'push' || (needs.cambios.result == 'success' && needs.cambios.outputs.codigo == 'true')
+    if: always() && (github.event_name == 'push' || (needs.cambios.result == 'success' && needs.cambios.outputs.codigo == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -94,7 +94,7 @@ jobs:
 
   web:
     needs: cambios
-    if: github.event_name == 'push' || (needs.cambios.result == 'success' && needs.cambios.outputs.codigo == 'true')
+    if: always() && (github.event_name == 'push' || (needs.cambios.result == 'success' && needs.cambios.outputs.codigo == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -114,7 +114,7 @@ jobs:
 
   linux:
     needs: cambios
-    if: github.event_name == 'push' || (needs.cambios.result == 'success' && needs.cambios.outputs.codigo == 'true')
+    if: always() && (github.event_name == 'push' || (needs.cambios.result == 'success' && needs.cambios.outputs.codigo == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
