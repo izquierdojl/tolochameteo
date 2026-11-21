@@ -25,6 +25,23 @@ guardarlos en el dispositivo y usarlos en lugar de la clave local de AEMET.
 - **WHEN** el usuario desactiva el modo servidor
 - **THEN** la app vuelve a usar la clave local si existe, sin borrar la URL ni el token
 
+### Requirement: Servidor por defecto
+
+La app SHALL usar `https://meteo.jlizquierdo.com` como URL por defecto del servidor
+central en las compilaciones nativas y SHALL permitir cambiarla o desactivarla. En la
+web servida por ese dominio SHALL usar el mismo origen.
+
+#### Scenario: Primer arranque nativo
+
+- **WHEN** el usuario abre la app por primera vez y el servidor está desplegado
+- **THEN** el modo servidor está activo con `https://meteo.jlizquierdo.com` y solo
+  falta pegar el token familiar
+
+#### Scenario: Web en el dominio
+
+- **WHEN** el usuario abre `https://meteo.jlizquierdo.com`
+- **THEN** la app usa rutas relativas del mismo origen y pide el token
+
 ### Requirement: La clave de AEMET no viaja a los dispositivos en modo servidor
 
 En modo servidor la app SHALL enviar las consultas al proxy con `X-Tolocha-Token` y

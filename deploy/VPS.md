@@ -24,9 +24,12 @@ y el token familiar, nunca la clave.
 
 ## 2. Desplegar los contenedores
 
+El repositorio es **privado**. Clónalo con tu clave SSH o con un token de acceso:
+
 ```bash
 sudo mkdir -p /opt/tolochameteo
-sudo git clone https://github.com/izquierdojl/tolochameteo.git /opt/tolochameteo
+sudo git clone git@github.com:izquierdojl/tolochameteo.git /opt/tolochameteo
+# o: sudo git clone https://<TOKEN>@github.com/izquierdojl/tolochameteo.git /opt/tolochameteo
 cd /opt/tolochameteo
 
 cp .env.example .env
@@ -44,6 +47,13 @@ MAX_REQUESTS_PER_MINUTE=120
 ```
 
 Guarda el token en tu gestor de contraseñas: lo necesitarán los móviles y la web.
+
+Si las imágenes de GHCR son privadas, autentica Docker con un token que tenga
+`read:packages`:
+
+```bash
+echo "<TU_TOKEN_CON_READ_PACKAGES>" | docker login ghcr.io -u izquierdojl --password-stdin
+```
 
 ```bash
 # Si la imagen del proxy ya está publicada:
@@ -98,8 +108,8 @@ curl -sS https://meteo.jlizquierdo.com/ | grep -o '<title>[^<]*</title>'
 
 ## 5. Configurar la app
 
-- Android/iOS/Linux/Windows: **Ajustes → Servidor central**, URL
-  `https://meteo.jlizquierdo.com`, pega el `PROXY_TOKEN` y pulsa **Probar servidor**.
+- Android/iOS/Linux/Windows: **Ajustes → Servidor central**. La URL por defecto ya es
+  `https://meteo.jlizquierdo.com`; pega el `PROXY_TOKEN` y pulsa **Probar servidor**.
   Deja vacía la clave local de AEMET: en modo servidor no se usa.
 - Web: abre `https://meteo.jlizquierdo.com`, entra en Ajustes y pega el token. El
   modo servidor se activa solo porque la web usa el mismo origen.

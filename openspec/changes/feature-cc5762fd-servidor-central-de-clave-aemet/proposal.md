@@ -17,7 +17,8 @@ centralizarla y que los dispositivos solo guarden una URL y un token familiar.
   `deploy/apache-meteo.conf` para `meteo.jlizquierdo.com`.
 - Guía de despliegue `deploy/VPS.md` con DNS, TLS, Apache, pruebas y rotación.
 - Modo servidor en la app: Ajustes guarda URL y token familiar, aplica las bases
-  `/aemet-api` y `/aemet-sh`, envía el token y deja de usar la clave local.
+  `/aemet-api` y `/aemet-sh`, envía el token y deja de usar la clave local. La URL
+  por defecto es `https://meteo.jlizquierdo.com`.
 - La web con bases relativas activa el modo servidor automáticamente (mismo origen).
 - La previsión mantiene el XML público como alternativa si el servidor no responde.
 - Publicación de la imagen `ghcr.io/izquierdojl/tolochameteo-proxy` en el release.

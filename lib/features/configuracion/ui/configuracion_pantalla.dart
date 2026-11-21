@@ -28,7 +28,9 @@ class _ConfiguracionPantallaState extends State<ConfiguracionPantalla> {
     _servidorUrl = TextEditingController(
       text: config.servidorUrl.isNotEmpty
           ? config.servidorUrl
-          : config.servidorPorDefecto,
+          : (config.servidorRelativoPorDefecto
+                ? ''
+                : config.servidorPorDefecto),
     );
     _servidorToken = TextEditingController(text: config.servidorToken);
   }
@@ -488,6 +490,31 @@ class _TarjetaServidor extends StatelessWidget {
                 height: 1.4,
               ),
             ),
+            if (config.servidorPorDefecto.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  const Icon(Icons.public, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Servidor por defecto: ${config.servidorPorDefecto}',
+                      style: tema.textTheme.labelSmall?.copyWith(
+                        color: tema.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => launchUrl(
+                      Uri.parse(config.servidorPorDefecto),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    icon: const Icon(Icons.open_in_new, size: 16),
+                    label: const Text('Abrir'),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

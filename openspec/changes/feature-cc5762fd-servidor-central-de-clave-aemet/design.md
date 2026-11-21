@@ -49,7 +49,8 @@ Web (mismo origen) ────────────────────�
   `servidor_token`; aplica las bases al cliente y valida URL/token.
 - La web con `AEMET_API_BASE` relativo activa el modo servidor por defecto y pide el
   token; la URL puede quedar vacía (mismo origen).
-- La compilación puede fijar `--dart-define=AEMET_SERVER_URL=...`; el token nunca se
+- La compilación usa `https://meteo.jlizquierdo.com` como `AEMET_SERVER_URL` por
+  defecto; se puede sobrescribir con `--dart-define` o en Ajustes. El token nunca se
   incrusta en el binario.
 - La UI de Ajustes oculta la clave local cuando el modo servidor está activo y ofrece
   Guardar/Probar/Desactivar.

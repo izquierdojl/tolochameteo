@@ -16,6 +16,7 @@
 - [x] 2.4 Web relativa con modo servidor automático y mismo origen
 - [x] 2.5 Previsión/estaciones con servidor y fallback XML
 - [x] 2.6 Tests de cliente y configuración
+- [x] 2.7 URL por defecto `https://meteo.jlizquierdo.com` en nativo y mismo origen en web
 
 ## 3. Despliegue
 

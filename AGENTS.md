@@ -85,9 +85,10 @@ decisión explícita del usuario y actualización de este documento.
   atribución) y composición de radares de AEMET. Atribución visible en el mapa y en
   Acerca de.
 - **Servidor central (opcional)**: la clave de AEMET puede vivir en un VPS propio y
-  el dispositivo solo guardar la URL y un token familiar. El proxy es de solo lectura,
-  exige el token en `/aemet-api` y `/aemet-sh`, no registra la clave ni las query
-  strings y limita las peticiones. Sin servidor, la clave local sigue disponible.
+  el dispositivo solo guardar la URL y un token familiar. La URL por defecto es
+  `https://meteo.jlizquierdo.com`; la web usa el mismo origen. El proxy es de solo
+  lectura, exige el token en `/aemet-api` y `/aemet-sh`, no registra la clave ni las
+  query strings y limita las peticiones. Sin servidor, la clave local sigue disponible.
 - **Privacidad**: no hay cuentas ni telemetría. La clave de AEMET (local o en el
   servidor), los favoritos y la ubicación no se envían a terceros. La ubicación se pide
   solo al pulsar «Cerca de mí» y no se guarda.

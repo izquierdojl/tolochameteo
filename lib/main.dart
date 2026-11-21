@@ -38,7 +38,7 @@ const _aemetEltiempoBase = String.fromEnvironment(
 );
 const _aemetServidorUrl = String.fromEnvironment(
   'AEMET_SERVER_URL',
-  defaultValue: '',
+  defaultValue: 'https://meteo.jlizquierdo.com',
 );
 
 Future<void> main() async {

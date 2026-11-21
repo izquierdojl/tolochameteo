@@ -85,7 +85,8 @@ tener que repetirla en cada dispositivo:
 
 - El servidor incluye un **proxy de solo lectura** (`server/proxy.mjs`) que añade
   la clave de AEMET y exige un token familiar.
-- Los dispositivos solo guardan la URL y el token.
+- Los dispositivos solo guardan la URL y el token. La URL por defecto es
+  `https://meteo.jlizquierdo.com`.
 - La previsión sigue teniendo el XML público como alternativa; las estaciones
   necesitan el servidor o una clave local.
 

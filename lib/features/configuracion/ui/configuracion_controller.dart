@@ -71,7 +71,9 @@ class ConfiguracionController extends ChangeNotifier {
     } else {
       _usarServidor =
           _servidorPorDefecto.isNotEmpty || servidorRelativoPorDefecto;
-      _servidorUrl = _servidorPorDefecto;
+      // En la web servida por el mismo dominio conviene usar rutas relativas;
+      // en las apps nativas se usa la URL absoluta por defecto.
+      _servidorUrl = servidorRelativoPorDefecto ? '' : _servidorPorDefecto;
       _servidorToken = '';
     }
 

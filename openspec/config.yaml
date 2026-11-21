@@ -32,9 +32,10 @@ context: |
 
   Servidor central (opcional): para uso privado/familiar, la clave de AEMET puede
   vivir en un VPS con un proxy de solo lectura (server/proxy.mjs) que exige un token
-  familiar; las apps guardan solo la URL y el token. El proxy no registra la clave ni
-  las query strings, y las apps sin servidor pueden seguir usando la clave local o el
-  XML público para la previsión.
+  familiar; las apps guardan solo la URL y el token. La URL por defecto es
+  `https://meteo.jlizquierdo.com`; la web usa el mismo origen. El proxy no registra la
+  clave ni las query strings, y las apps sin servidor pueden seguir usando la clave
+  local o el XML público para la previsión.
 
   Datos: previsión con AEMET OpenData cuando hay clave y, si no, con el XML
   público de AEMET; observación y climatología requieren la clave gratuita de
