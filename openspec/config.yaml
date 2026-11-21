@@ -53,8 +53,8 @@ context: |
   destino de los PR. La versión se prepara desde dev con prepare-release.yml (CI
   verde, bump semver con scripts/bump.js --no-tag y commit chore(release): vX.Y.Z,
   sin tag). Al fusionar dev → main, release.yml crea el tag vX.Y.Z en main, publica
-  APK, iOS sin firmar, Linux, Windows y la imagen Docker web en GHCR, y sincroniza
-  main en dev.
+  APK, iOS sin firmar, Linux (tar.gz, deb, rpm, flatpak), Windows (zip, msi) y la
+  imagen Docker web en GHCR, y sincroniza main en dev.
 
   CREACIÓN DE CHANGES (obligatoria): todo change se crea con
   `scripts/new_change.sh <tipo> "<titulo>" [dev|feature]` (tipo: feature|bug|docs|

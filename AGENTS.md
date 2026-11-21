@@ -177,8 +177,10 @@ decisión explícita del usuario y actualización de este documento.
     resuelve a mano antes de preparar otra release.
 - Los assets usan nombres estables para permitir enlaces de descarga directa:
   `https://github.com/izquierdojl/tolochameteo/releases/latest/download/tolochameteo.apk`,
-  `tolochameteo-linux-x86_64.tar.gz`, `tolochameteo-windows-x64.zip` y
-  `tolochameteo-ios-unsigned.zip`.
+  `tolochameteo-ios-unsigned.zip`, `tolochameteo-linux-x86_64.tar.gz`,
+  `tolochameteo-amd64.deb`, `tolochameteo-x86_64.rpm`,
+  `tolochameteo-x86_64.flatpak`, `tolochameteo-windows-x64.zip` y
+  `tolochameteo-windows-x64.msi`.
 - `main` es la rama de producción; `dev` es integración y destino de los PR. Los scripts
   manuales `npm run release:major|minor|patch` siguen disponibles para emergencias y
   crean commit + tag.
@@ -198,9 +200,10 @@ decisión explícita del usuario y actualización de este documento.
   `dev`. No publica.
 - `release.yml` (push a `main` y manual) → prepara el tag `vX.Y.Z` en `main`, construye y
   publica los artefactos, y sincroniza `main` en `dev`. Sin tag no hay release.
-- `release.yml`: jobs Android, iOS (macOS, sin firma), Linux, Windows, Docker (web) y
-  publicador de GitHub Releases. Los binarios de escritorio se empaquetan con nombres
-  estables y checksums SHA-256.
+- `release.yml`: jobs Android, iOS (macOS, sin firma), Linux (`tar.gz`, `.deb`, `.rpm`),
+  Windows (`zip`, `.msi`), Flatpak (GNOME 48), Docker (web) y publicador de GitHub
+  Releases. Los binarios de escritorio se empaquetan con nombres estables y checksums
+  SHA-256.
 - **Docker**: `Dockerfile` multi-stage (Flutter web + nginx) e imagen del proxy. Se
   publican en GitHub Container Registry. Ejemplo de instalación:
   `docker run --rm -p 8080:80 ghcr.io/izquierdojl/tolochameteo:latest`.

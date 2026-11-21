@@ -1,0 +1,8 @@
+tipo: feature
+id: 1729a3b6
+titulo: "Añadir paquetes de instalación deb, RPM, Flatpak y MSI"
+autor:
+  nombre: "izquierdojl"
+  email: "jlizquierdo@jlizquierdo.com"
+fecha: "2026-11-22T00:45:26+01:00"
+branch: dev

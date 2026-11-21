@@ -162,7 +162,7 @@ jobs:
   linux:
     needs: preparar
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -177,7 +177,7 @@ jobs:
       - name: Dependencias del sistema
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libgeoclue-2-dev
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libgeoclue-2-dev rpm
 
       - name: Dependencias Dart
         run: flutter pub get
@@ -189,11 +189,32 @@ jobs:
 
       - name: Empaquetar Linux
         run: |
+          set -euo pipefail
+          VERSION="$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' pubspec.yaml | head -1)"
           mkdir -p release/tolochameteo
           cp -r build/linux/x64/release/bundle/. release/tolochameteo/
           tar -czf release/tolochameteo-linux-x86_64.tar.gz -C release tolochameteo
+
+          PKGROOT="$PWD/pkgroot"
+          rm -rf "$PKGROOT"
+          mkdir -p "$PKGROOT/DEBIAN" "$PKGROOT/opt/tolochameteo" "$PKGROOT/usr/bin" "$PKGROOT/usr/share/applications" "$PKGROOT/usr/share/icons/hicolor/1024x1024/apps"
+          cp -r build/linux/x64/release/bundle/. "$PKGROOT/opt/tolochameteo/"
+          ln -s /opt/tolochameteo/tolochameteo "$PKGROOT/usr/bin/tolochameteo"
+          install -Dm644 packaging/linux/tolochameteo.desktop "$PKGROOT/usr/share/applications/tolochameteo.desktop"
+          install -Dm644 packaging/linux/tolochameteo.png "$PKGROOT/usr/share/icons/hicolor/1024x1024/apps/tolochameteo.png"
+          sed "s/@VERSION@/$VERSION/" packaging/linux/control > "$PKGROOT/DEBIAN/control"
+          dpkg-deb --root-owner-group --build "$PKGROOT" release/tolochameteo-amd64.deb
+
+          mkdir -p rpmbuild
+          sed "s/@VERSION@/$VERSION/" packaging/linux/tolochameteo.spec > rpmbuild/tolochameteo.spec
+          rpmbuild -bb --define "_topdir $PWD/rpmbuild" --define "_sourcedir $PWD" rpmbuild/tolochameteo.spec
+          RPM="$(find rpmbuild/RPMS -type f -name 'tolochameteo-*.rpm' | head -1)"
+          cp "$RPM" release/tolochameteo-x86_64.rpm
+
           cd release
           sha256sum tolochameteo-linux-x86_64.tar.gz > tolochameteo-linux-x86_64.tar.gz.sha256
+          sha256sum tolochameteo-amd64.deb > tolochameteo-amd64.deb.sha256
+          sha256sum tolochameteo-x86_64.rpm > tolochameteo-x86_64.rpm.sha256
 
       - uses: actions/upload-artifact@v4
         with:
@@ -201,12 +222,22 @@ jobs:
           path: |
             release/tolochameteo-linux-x86_64.tar.gz
             release/tolochameteo-linux-x86_64.tar.gz.sha256
+            release/tolochameteo-amd64.deb
+            release/tolochameteo-amd64.deb.sha256
+            release/tolochameteo-x86_64.rpm
+            release/tolochameteo-x86_64.rpm.sha256
+          retention-days: 3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-bundle
+          path: build/linux/x64/release/bundle
           retention-days: 3
 
   windows:
     needs: preparar
     runs-on: windows-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -233,12 +264,83 @@ jobs:
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath release/tolochameteo-windows-x64.zip
           (Get-FileHash release/tolochameteo-windows-x64.zip -Algorithm SHA256).Hash.ToLower() + "  tolochameteo-windows-x64.zip" | Set-Content release/tolochameteo-windows-x64.zip.sha256
 
+      - name: Empaquetar MSI
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+)' | Select-Object -First 1).Matches.Groups[1].Value
+          $source = (Resolve-Path 'build/windows/x64/runner/Release').Path
+          $icon = (Resolve-Path 'windows/runner/resources/app_icon.ico').Path
+          dotnet tool install --tool-path packaging/windows/wix wix --version 4.*
+          $wix = (Resolve-Path 'packaging/windows/wix/wix.exe').Path
+          $argumentos = @(
+            'build',
+            '-arch', 'x64',
+            '-d', "Version=$version",
+            '-d', "SourceDir=$source",
+            '-d', "IconPath=$icon",
+            '-o', 'release/tolochameteo-windows-x64.msi',
+            'packaging/windows/tolochameteo.wxs'
+          )
+          & $wix @argumentos
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          (Get-FileHash release/tolochameteo-windows-x64.msi -Algorithm SHA256).Hash.ToLower() + "  tolochameteo-windows-x64.msi" | Set-Content release/tolochameteo-windows-x64.msi.sha256
+
       - uses: actions/upload-artifact@v4
         with:
           name: windows
           path: |
             release/tolochameteo-windows-x64.zip
             release/tolochameteo-windows-x64.zip.sha256
+            release/tolochameteo-windows-x64.msi
+            release/tolochameteo-windows-x64.msi.sha256
+          retention-days: 3
+
+  flatpak:
+    needs: [preparar, linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.preparar.outputs.tag }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-bundle
+          path: packaging/flatpak/bundle
+
+      - name: Dependencias del sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+
+      - name: Preparar Flatpak
+        run: |
+          set -euo pipefail
+          if [ -d packaging/flatpak/bundle/bundle ]; then
+            shopt -s dotglob
+            mv packaging/flatpak/bundle/bundle/* packaging/flatpak/bundle/
+            rmdir packaging/flatpak/bundle/bundle
+          fi
+          cp packaging/linux/tolochameteo.png packaging/flatpak/tolochameteo.png
+          flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y flathub org.gnome.Platform//48 org.gnome.Sdk//48
+
+      - name: Construir Flatpak
+        run: |
+          set -euo pipefail
+          flatpak-builder --user --force-clean --repo=packaging/flatpak/repo packaging/flatpak/build packaging/flatpak/com.izquierdojl.tolochameteo.json
+          mkdir -p release
+          flatpak build-bundle packaging/flatpak/repo release/tolochameteo-x86_64.flatpak com.izquierdojl.tolochameteo
+          cd release
+          sha256sum tolochameteo-x86_64.flatpak > tolochameteo-x86_64.flatpak.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak
+          path: |
+            release/tolochameteo-x86_64.flatpak
+            release/tolochameteo-x86_64.flatpak.sha256
           retention-days: 3
 
   docker:
@@ -332,7 +434,7 @@ jobs:
           cache-to: type=gha,mode=max
 
   publicar:
-    needs: [preparar, android, linux, windows, ios]
+    needs: [preparar, android, linux, windows, ios, flatpak]
     if: always() && needs.preparar.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -361,6 +463,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: windows
+          path: artefactos
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: flatpak
           path: artefactos
 
       - name: Versión del proyecto

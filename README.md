@@ -46,8 +46,16 @@ o el gestor de archivos.
 
 ### Linux y Windows
 
-- Linux: `tolochameteo-linux-x86_64.tar.gz` en la última release.
-- Windows: `tolochameteo-windows-x64.zip` en la última release.
+- Linux:
+  - `tolochameteo-amd64.deb` (Debian/Ubuntu): `sudo apt install ./tolochameteo-amd64.deb`.
+  - `tolochameteo-x86_64.rpm` (Fedora/openSUSE): `sudo dnf install ./tolochameteo-x86_64.rpm`.
+  - `tolochameteo-x86_64.flatpak`: `flatpak install --user ./tolochameteo-x86_64.flatpak`.
+  - `tolochameteo-linux-x86_64.tar.gz` (portátil).
+- Windows:
+  - `tolochameteo-windows-x64.msi` (instalador): `msiexec /i tolochameteo-windows-x64.msi`.
+  - `tolochameteo-windows-x64.zip` (portátil).
+
+Todos los paquetes se publican en la última release con su checksum SHA-256.
 
 ### iOS
 
