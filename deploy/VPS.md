@@ -203,6 +203,33 @@ curl -sS https://meteo.jlizquierdo.com/ | grep -o '<title>[^<]*</title>'
 - Si el proxy cae, la previsión puede seguir por XML público; las estaciones no.
 - El proxy solo permite GET a rutas de AEMET. No es un proxy abierto.
 
+## Tailscale + AdGuard Home
+
+Si Tailscale usa AdGuard Home como DNS y cambias la IP del VPS, los clientes pueden
+seguir recibiendo la IP antigua por caché. Síntomas: `dig @100.100.100.100 meteo...`
+devuelve la IP vieja, pero `dig @1.1.1.1 meteo...` devuelve la nueva.
+
+Solución recomendada:
+
+1. En AdGuard Home: **Filters → DNS rewrites → Add DNS rewrite**
+   - Dominio: `meteo.jlizquierdo.com`
+   - Respuesta: `212.227.87.172` (la IP actual del VPS)
+   - Tipo: `A`
+2. Limpia la caché de AdGuard: **Settings → DNS settings → Clear cache**, o reinicia
+   el contenedor/servicio.
+3. Reconecta Tailscale y reinicia el móvil si Android conserva la respuesta antigua.
+4. Comprueba:
+
+   ```bash
+   dig @192.168.18.2 meteo.jlizquierdo.com A
+   dig @100.100.100.100 meteo.jlizquierdo.com A
+   ```
+
+   Ambas deben devolver la IP del VPS.
+
+Si Tailscale no consulta AdGuard para ese dominio, añade un **Split DNS** en la consola
+de Tailscale para `meteo.jlizquierdo.com` apuntando a `1.1.1.1` o `8.8.8.8`.
+
 ## Problemas frecuentes
 
 | Síntoma | Causa probable |

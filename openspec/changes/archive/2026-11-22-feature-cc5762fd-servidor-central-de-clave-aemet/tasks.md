@@ -33,4 +33,4 @@
 - [x] 4.1 `flutter analyze` y `flutter test` en verde
 - [x] 4.2 Build Linux/web y proxy Docker correctos
 - [x] 4.3 Documentación de la configuración en app y servidor
-- [ ] 4.4 Despliegue real en `meteo.jlizquierdo.com` (lo ejecuta el usuario en su VPS)
+- [x] 4.4 Despliegue real en `meteo.jlizquierdo.com` y verificación de previsión/estación
