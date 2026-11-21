@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#08100b"/>
+      <stop offset="1" stop-color="#203a28"/>
+    </linearGradient>
+    <linearGradient id="sol" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e2c091"/>
+      <stop offset="1" stop-color="#c0883e"/>
+    </linearGradient>
+    <linearGradient id="nube" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0f5f1"/>
+      <stop offset="1" stop-color="#bcd2c4"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#fondo)"/>
+  <circle cx="44" cy="20" r="9" fill="url(#sol)"/>
+  <path d="M13 42c0-5 3.7-9 8.5-9 .6 0 1.1 0 1.7.2C25 28.6 29 26 33.7 26c6.2 0 11.2 4.7 11.3 10.7 3.2.7 5.5 3.5 5.5 6.8 0 3.9-3.2 7-7.1 7H20.5c-4.1 0-7.5-3.2-7.5-7.2V42z" fill="url(#nube)"/>
+  <path d="M22 51l-1.6 4M33 51l-1.6 4M44 51l-1.6 4" stroke="#8fc3de" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M9 22c1.4-2.4 3.6-4.2 6.2-5" fill="none" stroke="#8cb29a" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
+</svg>

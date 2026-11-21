@@ -1,0 +1,13 @@
+.git
+.github
+.idea
+.vscode
+build
+.dart_tool
+.flutter-plugins-dependencies
+node_modules
+test
+**/*.iml
+android/local.properties
+android/key.properties
+android/app/release.jks

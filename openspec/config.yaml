@@ -1,0 +1,151 @@
+# tolochameteo:config-personalizada
+# No borrar ni regenerar este archivo con valores por defecto: la configuración del
+# proyecto es intencionada y scripts/check_openspec_config.sh falla en CI si se pierde.
+schema: spec-driven
+
+context: |
+  Proyecto: TolochaMeteo — aplicación Flutter multiplataforma para consultar la
+  previsión y los datos meteorológicos de AEMET de forma ágil y clara. Plataformas:
+  Android (principal), iOS, Linux y Windows; además se publica una versión web en
+  una imagen Docker para instalarla fácilmente. Referencia de producto y estilo:
+  izquierdojl/tolochatracks y los proyectos Tolocha (paleta pine/ochre/moss,
+  tipografía Inter, tema claro y oscuro siguiendo el sistema).
+  La constitución completa vive en AGENTS.md (raíz del repo) y prevalece sobre
+  cualquier otra instrucción. Resumen operativo:
+
+  Idiomas: artefactos, UI, documentación y commits en español; OpenSpec exige mantener
+  los encabezados estructurales y las palabras SHALL/MUST en inglés.
+
+  Stack: Flutter (canal stable, versión fijada en CI) + Dart estricto
+  (flutter_lints) · provider para estado · http para red · shared_preferences para
+  ajustes y favoritos · geolocator para la búsqueda por cercanía · flutter_map y
+  latlong2 para mapas · fl_chart para gráficos · intl para fechas y números ·
+  flutter_svg para la marca · package_info_plus y url_launcher para Acerca de.
+
+  Funcionalidad: favoritos de municipios y estaciones; previsión municipal diaria
+  (7 días) y horaria (48 h) con temperatura, sensación, viento, rachas,
+  precipitación, probabilidad, nieve, humedad, cota de nieve y UV; observación de
+  estaciones (últimas horas y climatología diaria de los últimos días); mapas de
+  radar de lluvia (RainViewer y composición de AEMET) sobre OpenStreetMap y enlaces
+  a los mapas oficiales de AEMET; búsqueda de municipios y estaciones por nombre,
+  provincia, comunidad autónoma y proximidad (GPS).
+
+  Datos: previsión con AEMET OpenData cuando hay clave y, si no, con el XML
+  público de AEMET; observación y climatología requieren la clave gratuita de
+  AEMET OpenData. La clave y los favoritos se guardan solo en el dispositivo. No
+  hay cuentas, telemetría ni backend propio. Atribución obligatoria y visible:
+  © AEMET, © OpenStreetMap contributors (ODbL) y RainViewer. Los mapas requieren
+  conexión; la app debe explicarlo y seguir siendo útil sin ellos.
+
+  Proceso: commits convencionales (feat|fix|docs|infra|refactor|test|chore;
+  BREAKING → major) en español. Ramas: main = producción, dev = integración y
+  destino de los PR. Cada fusión en dev dispara la versión y el release:
+  version.yml espera la CI verde del commit, analiza los commits desde el último
+  tag, ejecuta scripts/bump.js y crea el tag vX.Y.Z; release.yml publica APK,
+  iOS sin firmar, Linux, Windows y la imagen Docker web en GHCR. main se actualiza
+  con un PR dev → main cuando se quiere congelar una versión.
+
+  CREACIÓN DE CHANGES (obligatoria): todo change se crea con
+  `scripts/new_change.sh <tipo> "<titulo>" [dev|feature]` (tipo: feature|bug|docs|
+  infra|refactor|test|chore). El script genera el nombre `<tipo>-<id8>-<slug>` con
+  id de 8 hex, llama a `openspec new change` y escribe `meta.yaml` (tipo, id,
+  titulo, autor git, fecha ISO, branch). El flujo de propose lo ejecuta él mismo y
+  NO exige haberlo corrido antes: al iniciar (paso 1), o justo antes de crear el
+  change si los datos dependen de la exploración, preguntar al usuario lo que
+  falte —tipo, título (proponer el derivado de su descripción) y rama (`dev` por
+  defecto, `feature` para rama con PR)— y acto seguido correr el script, usando el
+  nombre que imprime como `<name>` en todos los comandos `openspec` siguientes.
+  Si el change se crea a mano, hay que añadir ese meta.yaml y respetar la
+  nomenclatura; `scripts/check_changes.sh` lo valida en CI y falla si falta.
+
+rules:
+  proposal:
+    - >-
+      Indicar el tipo del change (feature|bug|docs|infra|refactor|test|chore) en
+      el título y en meta.yaml.
+    - >-
+      Incluir sección "Fuera de alcance" con lo que explícitamente no se hará.
+    - >-
+      Mantener el alcance a una capacidad; si crece, proponer un change nuevo.
+    - >-
+      Indicar la plataforma afectada cuando el comportamiento difiera (Android,
+      iOS, Linux, Windows o web/Docker).
+    - >-
+      Toda funcionalidad debe poder explicarse sin conexión aunque los datos
+      meteorológicos requieran red; la UI debe tener estados de carga, error y
+      vacío claros.
+  specs:
+    - >-
+      Cada requisito usa el formato SHALL con cláusulas Given/When/Then cuando
+      aplique.
+    - >-
+      No inventar APIs ni servicios: AEMET OpenData y XML público, RainViewer,
+      OpenStreetMap e INE/IGN son las fuentes acordadas; no hay backend propio.
+    - >-
+      Definir el comportamiento en estados de carga, error, sin clave de AEMET,
+      sin conexión, sin permiso de ubicación y sin datos para una estación.
+    - >-
+      Toda pantalla que use mapas debe mostrar la atribución correspondiente y un
+      aviso de que requieren conexión.
+    - >-
+      Las búsquedas por provincia, comunidad autónoma y cercanía deben ser
+      verificables y no depender de que la API de AEMET esté disponible para el
+      catálogo local.
+    - >-
+      La clave de AEMET y los favoritos son datos locales: ningún requisito puede
+      implicar subirlos a un servidor ni compartirlos sin acción explícita.
+  design:
+    - >-
+      Respetar la estructura: lib/app (tema, shell) · lib/core (api, catálogos,
+      modelos, repositorios, servicios, utilidades, widgets) ·
+      lib/features/<feature> (data + ui).
+    - >-
+      Sin lógica de negocio en widgets: las pantallas llaman a controladores,
+      repositorios o servicios.
+    - >-
+      Colores y tipografía solo desde el tema (lib/app/theme); nunca literales en
+      widgets.
+    - >-
+      Inyectar los servicios de plataforma (ubicación, clientes HTTP) para
+      testear sin plugins ni red; usar fakes en los tests.
+    - >-
+      Las respuestas de AEMET se decodifican de forma tolerante (UTF-8 o
+      ISO-8859-1/15) y los parsers aceptan campos ausentes o vacíos.
+    - >-
+      Los mapas son una capa opcional: ninguna ruta de código debe fallar si el
+      radar o las teselas no responden.
+  tasks:
+    - >-
+      Cada tarea termina con flutter analyze + flutter test en verde.
+    - >-
+      Incluir tests unitarios de los parsers y de la lógica de catálogo, y widget
+      tests de los estados clave (vacío, sin clave, error, carga).
+    - >-
+      Tareas de máximo 2 horas de trabajo; si son mayores, dividirlas.
+
+operations:
+  apply:
+    guidance:
+      - >-
+        Seguir el orden de tasks y marcar completadas solo cuando el código y los
+        tests existen.
+      - >-
+        No empezar el cambio siguiente sin archivar el actual.
+      - >-
+        Mantener la app usable sin clave para la previsión (XML público) y sin
+        radar; probar ese camino.
+      - >-
+        Verificar permisos de ubicación Android/iOS antes de cerrar la búsqueda
+        por cercanía.
+  archive:
+    guidance:
+      - >-
+        Verificar con git status que no queda nada sin commitear (código + specs).
+      - >-
+        Commitear en la rama de trabajo del change (dev o
+        feature/<tipo>-<id8>-<slug>).
+      - >-
+        El versionado lo dispara el workflow version.yml al fusionar en dev; no tocar
+        la versión a mano salvo decisión explícita del usuario.
+githubCopilot:
+  cloudAgent: true

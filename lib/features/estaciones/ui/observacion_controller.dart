@@ -1,0 +1,65 @@
+import 'package:flutter/foundation.dart';
+
+import '../../../core/api/aemet_error.dart';
+import '../../../core/models/estacion.dart';
+import '../../../core/models/observacion.dart';
+import '../../../core/repositorios/observacion_repositorio.dart';
+
+class ObservacionController extends ChangeNotifier {
+  ObservacionController({required ObservacionRepositorio repositorio})
+    : _repositorio = repositorio;
+
+  final ObservacionRepositorio _repositorio;
+
+  Estacion? _estacion;
+  List<Observacion> _observaciones = [];
+  List<ObservacionDiaria> _climatologia = [];
+  bool _cargando = false;
+  String? _error;
+
+  Estacion? get estacion => _estacion;
+  List<Observacion> get observaciones => List.unmodifiable(_observaciones);
+  List<ObservacionDiaria> get climatologia => List.unmodifiable(_climatologia);
+  bool get cargando => _cargando;
+  String? get error => _error;
+  Observacion? get ultima =>
+      _observaciones.isEmpty ? null : _observaciones.last;
+
+  Future<void> seleccionar(Estacion estacion, {bool cargar = true}) async {
+    if (_estacion?.id == estacion.id && _observaciones.isNotEmpty) return;
+    _estacion = estacion;
+    _observaciones = [];
+    _climatologia = [];
+    _error = null;
+    notifyListeners();
+    if (cargar) await this.cargar();
+  }
+
+  Future<void> cargar() async {
+    final estacion = _estacion;
+    if (estacion == null) return;
+    _cargando = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final resultados = await Future.wait([
+        _repositorio.estacion(estacion.id),
+        _repositorio.climatologia(estacion.id),
+      ]);
+      if (_estacion?.id == estacion.id) {
+        _observaciones = resultados[0] as List<Observacion>;
+        _climatologia = resultados[1] as List<ObservacionDiaria>;
+      }
+    } on AemetError catch (error) {
+      if (_estacion?.id == estacion.id) _error = error.mensaje;
+    } finally {
+      _cargando = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> recargar() async {
+    _repositorio.limpiarCache();
+    await cargar();
+  }
+}

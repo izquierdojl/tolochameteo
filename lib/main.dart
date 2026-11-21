@@ -1,0 +1,132 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import 'app/shell/shell_pantalla.dart';
+import 'app/theme/app_theme.dart';
+import 'core/api/aemet_cliente.dart';
+import 'core/api/aemet_xml_cliente.dart';
+import 'core/catalogos/catalogo.dart';
+import 'core/repositorios/observacion_repositorio.dart';
+import 'core/repositorios/prevision_repositorio.dart';
+import 'core/servicios/radar.dart';
+import 'core/servicios/ubicacion.dart';
+import 'features/configuracion/data/configuracion_repositorio.dart';
+import 'features/configuracion/ui/configuracion_controller.dart';
+import 'features/estaciones/ui/observacion_controller.dart';
+import 'features/explorar/ui/explorar_controller.dart';
+import 'features/favoritos/data/favoritos_repositorio.dart';
+import 'features/favoritos/ui/favoritos_controller.dart';
+import 'features/inicio/ui/inicio_controller.dart';
+import 'features/prevision/ui/prevision_controller.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('es_ES');
+
+  final cliente = AemetCliente();
+  final xml = AemetXmlCliente();
+  final configuracion = ConfiguracionController(
+    repositorio: ConfiguracionRepositorio(),
+    cliente: cliente,
+  );
+  final favoritos = FavoritosController(repositorio: FavoritosRepositorio());
+  final catalogo = Catalogo();
+
+  await Future.wait([
+    configuracion.cargar(),
+    favoritos.cargar(),
+    catalogo.cargar(),
+  ]);
+
+  final previsionRepositorio = PrevisionRepositorio(api: cliente, xml: xml);
+  final observacionRepositorio = ObservacionRepositorio(api: cliente);
+  final prevision = PrevisionController(repositorio: previsionRepositorio);
+  final observacion = ObservacionController(
+    repositorio: observacionRepositorio,
+  );
+  final inicio = InicioController(
+    favoritos: favoritos,
+    prevision: previsionRepositorio,
+    observacion: observacionRepositorio,
+    configuracion: configuracion,
+  );
+  final explorar = ExplorarController(
+    catalogo: catalogo,
+    ubicacion: ServicioUbicacion(),
+    favoritos: favoritos,
+  );
+  final mapas = MapasController(
+    rainViewer: RainViewerCliente(),
+    aemet: AemetRadarCliente(),
+  );
+
+  runApp(
+    TolochaMeteoApp(
+      configuracion: configuracion,
+      favoritos: favoritos,
+      prevision: prevision,
+      observacion: observacion,
+      inicio: inicio,
+      explorar: explorar,
+      mapas: mapas,
+    ),
+  );
+}
+
+class TolochaMeteoApp extends StatelessWidget {
+  const TolochaMeteoApp({
+    super.key,
+    required this.configuracion,
+    required this.favoritos,
+    required this.prevision,
+    required this.observacion,
+    required this.inicio,
+    required this.explorar,
+    required this.mapas,
+  });
+
+  final ConfiguracionController configuracion;
+  final FavoritosController favoritos;
+  final PrevisionController prevision;
+  final ObservacionController observacion;
+  final InicioController inicio;
+  final ExplorarController explorar;
+  final MapasController mapas;
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: configuracion),
+        ChangeNotifierProvider.value(value: favoritos),
+        ChangeNotifierProvider.value(value: prevision),
+        ChangeNotifierProvider.value(value: observacion),
+        ChangeNotifierProvider.value(value: inicio),
+        ChangeNotifierProvider.value(value: explorar),
+        ChangeNotifierProvider.value(value: mapas),
+      ],
+      child: Consumer<ConfiguracionController>(
+        builder: (context, config, _) => MaterialApp(
+          title: 'TolochaMeteo',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.claro,
+          darkTheme: AppTheme.oscuro,
+          themeMode: config.tema,
+          locale: const Locale('es', 'ES'),
+          supportedLocales: const [Locale('es', 'ES')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const ShellPantalla(),
+        ),
+      ),
+    );
+  }
+}

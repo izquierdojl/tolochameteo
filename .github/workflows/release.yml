@@ -1,0 +1,260 @@
+name: Release
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      - name: Dependencias Dart
+        run: flutter pub get
+
+      - name: Firma de release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p release
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.jks
+            {
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyPassword=$KEY_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "storeFile=release.jks"
+            } > android/key.properties
+            echo "APK firmado con el keystore de release."
+          else
+            echo "::warning::Faltan secretos de firma Android; el APK se firmará con la clave de depuración."
+          fi
+
+      - name: APK
+        run: flutter build apk --release
+
+      - name: Preparar APK
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk release/tolochameteo.apk
+          cd release
+          sha256sum tolochameteo.apk > tolochameteo.apk.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: release/*
+          retention-days: 3
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      - name: Dependencias Dart
+        run: flutter pub get
+
+      - name: Build iOS sin firmar
+        run: flutter build ios --release --no-codesign
+
+      - name: Empaquetar iOS
+        run: |
+          mkdir -p release
+          cd build/ios/iphoneos
+          zip -r "$GITHUB_WORKSPACE/release/tolochameteo-ios-unsigned.zip" Runner.app
+          cd "$GITHUB_WORKSPACE/release"
+          sha256sum tolochameteo-ios-unsigned.zip > tolochameteo-ios-unsigned.zip.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: release/*
+          retention-days: 3
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      - name: Dependencias del sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libgeoclue-2-dev
+
+      - name: Dependencias Dart
+        run: flutter pub get
+
+      - name: Build Linux
+        run: flutter build linux --release
+
+      - name: Empaquetar Linux
+        run: |
+          mkdir -p release/tolochameteo
+          cp -r build/linux/x64/release/bundle/. release/tolochameteo/
+          tar -czf release/tolochameteo-linux-x86_64.tar.gz -C release tolochameteo
+          cd release
+          sha256sum tolochameteo-linux-x86_64.tar.gz > tolochameteo-linux-x86_64.tar.gz.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: release/*
+          retention-days: 3
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      - name: Dependencias Dart
+        run: flutter pub get
+
+      - name: Build Windows
+        run: flutter build windows --release
+
+      - name: Empaquetar Windows
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath release/tolochameteo-windows-x64.zip
+          (Get-FileHash release/tolochameteo-windows-x64.zip -Algorithm SHA256).Hash.ToLower() + "  tolochameteo-windows-x64.zip" | Set-Content release/tolochameteo-windows-x64.zip.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: release/*
+          retention-days: 3
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Versión del proyecto
+        id: version
+        run: |
+          VERSION="$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' pubspec.yaml | head -1)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/tolochameteo
+          tags: |
+            type=raw,value=latest
+            type=raw,value=${{ steps.version.outputs.version }}
+            type=sha,prefix=sha-
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  publicar:
+    needs: [android, linux, windows, ios]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artefactos
+          merge-multiple: true
+          if-no-files-found: ignore
+
+      - name: Versión del proyecto
+        id: version
+        run: |
+          VERSION="$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' pubspec.yaml | head -1)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Preparar assets
+        run: |
+          mkdir -p release
+          find artefactos -type f -maxdepth 3 -print
+          if [ -d artefactos ]; then
+            find artefactos -type f -maxdepth 3 -exec cp {} release/ \;
+          fi
+          if [ ! -f release/tolochameteo.apk ]; then
+            echo "No se encontró el APK; no se publica una release parcial." >&2
+            exit 1
+          fi
+          cd release
+          sha256sum * > SHA256SUMS.txt
+
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ steps.version.outputs.version }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* --clobber
+          else
+            gh release create "$TAG" release/* --generate-notes --title "TolochaMeteo $TAG"
+          fi
