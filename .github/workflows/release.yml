@@ -322,7 +322,6 @@ jobs:
             mv packaging/flatpak/bundle/bundle/* packaging/flatpak/bundle/
             rmdir packaging/flatpak/bundle/bundle
           fi
-          cp packaging/linux/tolochameteo.png packaging/flatpak/tolochameteo.png
           flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y flathub org.gnome.Platform//49 org.gnome.Sdk//49
 
