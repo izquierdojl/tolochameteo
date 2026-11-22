@@ -201,7 +201,7 @@ decisión explícita del usuario y actualización de este documento.
 - `release.yml` (push a `main` y manual) → prepara el tag `vX.Y.Z` en `main`, construye y
   publica los artefactos, y sincroniza `main` en `dev`. Sin tag no hay release.
 - `release.yml`: jobs Android, iOS (macOS, sin firma), Linux (`tar.gz`, `.deb`, `.rpm`),
-  Windows (`zip`, `.msi`), Flatpak (GNOME 48), Docker (web) y publicador de GitHub
+  Windows (`zip`, `.msi`), Flatpak (GNOME 49), Docker (web) y publicador de GitHub
   Releases. Los binarios de escritorio se empaquetan con nombres estables y checksums
   SHA-256.
 - **Docker**: `Dockerfile` multi-stage (Flutter web + nginx) e imagen del proxy. Se

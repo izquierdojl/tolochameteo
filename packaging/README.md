@@ -27,7 +27,7 @@ msiexec /i tolochameteo-windows-x64.msi
 
 ## Flatpak
 
-- `flatpak/com.izquierdojl.tolochameteo.json`: manifiesto con el runtime GNOME 48.
+- `flatpak/com.izquierdojl.tolochameteo.json`: manifiesto con el runtime GNOME 49.
 - `flatpak/com.izquierdojl.tolochameteo.desktop`: lanzador con el ID de la app.
 
 El workflow copia el bundle Linux y el icono a `packaging/flatpak/` antes de construir.

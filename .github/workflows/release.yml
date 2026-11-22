@@ -270,7 +270,7 @@ jobs:
           $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+)' | Select-Object -First 1).Matches.Groups[1].Value
           $source = (Resolve-Path 'build/windows/x64/runner/Release').Path
           $icon = (Resolve-Path 'windows/runner/resources/app_icon.ico').Path
-          dotnet tool install --tool-path packaging/windows/wix wix --version 4.*
+          dotnet tool install --tool-path packaging/windows/wix wix --version 6.*
           $wix = (Resolve-Path 'packaging/windows/wix/wix.exe').Path
           $argumentos = @(
             'build',
@@ -324,7 +324,7 @@ jobs:
           fi
           cp packaging/linux/tolochameteo.png packaging/flatpak/tolochameteo.png
           flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user -y flathub org.gnome.Platform//48 org.gnome.Sdk//48
+          flatpak install --user -y flathub org.gnome.Platform//49 org.gnome.Sdk//49
 
       - name: Construir Flatpak
         run: |
