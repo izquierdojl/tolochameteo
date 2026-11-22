@@ -33,6 +33,10 @@ favoritos y mira el tiempo de un vistazo.
   completa.
 - **Estaciones de AEMET**: última observación, evolución de las últimas horas y
   climatología de los últimos días, con un resumen provisional separado.
+- **Avisos oficiales de AEMET**: nivel amarillo, naranja o rojo, zona, vigencia y
+  detalle, filtrados por tus municipios y estaciones favoritos. Funcionan sin clave.
+- **Notificaciones de avisos**: opcionales y locales, con nivel mínimo, avisos cercanos
+  y comprobación en segundo plano en Android (iOS best effort). Sin push ni cuentas.
 - **Mapas**: radar de lluvia de RainViewer, composición de radares de AEMET y
   enlaces a los mapas oficiales.
 - **Búsqueda** por nombre, provincia, comunidad autónoma y **cerca de mí**.
@@ -106,19 +110,27 @@ central opcional** para uso privado. Detalles en
 
 Sin cuentas, sin telemetría y sin servidores propios de datos. La clave de AEMET,
 los favoritos y el tema se guardan en el dispositivo. La ubicación se solicita
-solo al pulsar «Cerca de mí» y no se almacena.
+solo al pulsar «Cerca de mí» y no se almacena. Las notificaciones de avisos se
+generan en el dispositivo: no hay push ni se envían los favoritos a terceros.
+
+Las notificaciones pueden retrasarse. En iOS el sistema decide cuándo ejecutar la
+comprobación y no se ejecuta con la app terminada; Linux, Windows y web solo
+notifican mientras la app comprueba. La app no sustituye a los canales oficiales
+de emergencia.
 
 ## Datos y atribución
 
 - **AEMET**: © AEMET. Autorizado el uso de la información y su reproducción
-  citando a AEMET como autora de la misma.
+  citando a AEMET como autora de la misma. Los avisos oficiales proceden del feed
+  público CAP y del Plan Meteoalerta.
 - **OpenStreetMap**: © OpenStreetMap contributors (ODbL).
 - **RainViewer**: radar global de lluvia.
 - Catálogo de municipios: INE/IGN a partir de `spanish-cities-info`.
 - Catálogo de estaciones: inventario de AEMET OpenData.
 
-Los mapas y la previsión necesitan conexión. La app avisa de ello y mantiene el
-resto de funciones operativas. Más detalle en [docs/datos.md](docs/datos.md).
+Los mapas, la previsión y los avisos necesitan conexión. La app avisa de ello y
+mantiene el resto de funciones operativas. Los avisos no sustituyen a los canales
+oficiales de emergencia. Más detalle en [docs/datos.md](docs/datos.md).
 
 ## Licencia
 

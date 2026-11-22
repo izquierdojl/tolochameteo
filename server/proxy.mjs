@@ -57,6 +57,12 @@ const RUTAS = [
     requiereToken: false,
     inyectaClave: false,
   },
+  {
+    prefijo: '/aemet-avisos/',
+    destino: 'https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/',
+    requiereToken: false,
+    inyectaClave: false,
+  },
 ]
 
 const limite = new Map()

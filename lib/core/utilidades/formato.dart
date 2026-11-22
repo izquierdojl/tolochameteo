@@ -83,6 +83,15 @@ String formatearHoraConDia(DateTime fecha, {DateTime? referencia}) {
   return '${formatearDiaCorto(fecha)}, ${formatearHora(fecha)}';
 }
 
+String formatearRangoAviso(DateTime inicio, DateTime fin) {
+  final desde = inicio.toLocal();
+  final hasta = fin.toLocal();
+  if (esMismoDia(desde, hasta)) {
+    return '${formatearHoraConDia(desde)} – ${formatearHora(hasta)}';
+  }
+  return '${formatearHoraConDia(desde)} – ${formatearHoraConDia(hasta)}';
+}
+
 String formatearTemperatura(double? valor) {
   if (valor == null) return '—';
   final redondeado = valor.round();

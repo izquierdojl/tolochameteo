@@ -8,10 +8,20 @@ class MenuLateral extends StatelessWidget {
     super.key,
     required this.seccion,
     required this.onSeleccionar,
+    this.avisosCount = 0,
   });
 
   final SeccionApp seccion;
   final ValueChanged<SeccionApp> onSeleccionar;
+  final int avisosCount;
+
+  Widget _icono(SeccionApp seccion, {required bool seleccionado}) {
+    final icono = Icon(
+      seleccionado ? seccion.iconoSeleccionado : seccion.icono,
+    );
+    if (seccion != SeccionApp.avisos || avisosCount <= 0) return icono;
+    return Badge.count(count: avisosCount, child: icono);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,8 +66,8 @@ class MenuLateral extends StatelessWidget {
         const Divider(indent: 20, endIndent: 20),
         for (final elemento in SeccionApp.values)
           NavigationDrawerDestination(
-            icon: Icon(elemento.icono),
-            selectedIcon: Icon(elemento.iconoSeleccionado),
+            icon: _icono(elemento, seleccionado: false),
+            selectedIcon: _icono(elemento, seleccionado: true),
             label: Text(elemento.titulo),
           ),
         const Padding(

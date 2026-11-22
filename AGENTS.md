@@ -39,7 +39,9 @@ Funcionalidad de referencia:
 | Lenguaje | Dart estricto con `flutter_lints`; `dart format` como formateador. |
 | Plataformas | Android, iOS, Linux, Windows y web (la web alimenta la imagen Docker). |
 | Estado | `provider` (suficiente para el alcance; sin gestores complejos). |
-| Red | `http`; clientes AEMET OpenData y XML público inyectables para tests. |
+| Red | `http`; clientes AEMET OpenData, XML público y feed CAP inyectables para tests. |
+| Avisos | Feed público Atom y XML CAP 1.2 de AEMET; `archive` para el `tar.gz` del estado completo; sin clave. |
+| Notificaciones | `flutter_local_notifications` para avisos locales y `workmanager` para la comprobación en segundo plano en Android/iOS; sin push ni cuentas. |
 | Persistencia | `shared_preferences`: clave de AEMET, tema y favoritos. Catálogos locales de municipios y estaciones en `assets/data/`. |
 | Ubicación | `geolocator`, solo cuando el usuario pulsa «Cerca de mí»; sin ubicación en segundo plano. |
 | Mapas | `flutter_map` + `latlong2`; teselas de OpenStreetMap, radar global de RainViewer y composición de AEMET. |
@@ -88,6 +90,11 @@ decisión explícita del usuario y actualización de este documento.
 - **Mapas**: OpenStreetMap (ODbL), RainViewer (radar global, uso personal/educativo con
   atribución) y composición de radares de AEMET. Atribución visible en el mapa y en
   Acerca de.
+- **Avisos oficiales**: feed público Atom de AEMET y XML CAP 1.2, sin clave. La app
+  descarga el estado completo en `tar.gz`, filtra en el dispositivo por los polígonos de
+  las zonas y la proximidad a los favoritos, y muestra el nivel, la vigencia y la
+  instrucción. La web usa la ruta pública `/aemet-avisos` del proxy; los favoritos no
+  salen del dispositivo.
 - **Servidor central (opcional)**: la clave de AEMET puede vivir en un VPS propio y
   el dispositivo solo guardar la URL y un token familiar. La URL por defecto es
   `https://meteo.jlizquierdo.com`; la web usa el mismo origen. Las compilaciones
@@ -96,6 +103,10 @@ decisión explícita del usuario y actualización de este documento.
   el token en `/aemet-api` y `/aemet-sh`, no registra la clave ni las query strings y
   limita las peticiones. El token es extractable del APK: distribución privada, no
   publicar binarios. Todo el tráfico público va por HTTPS.
+- **Notificaciones**: locales, generadas en el dispositivo a partir del feed CAP. No hay
+  push, FCM, APNs, cuentas ni telemetría. Android comprueba en segundo plano con
+  WorkManager; iOS lo hace best effort. Linux/Windows y web solo notifican cuando la app
+  comprueba, y la web necesita permiso explícito.
 - **Privacidad**: no hay cuentas ni telemetría. La clave de AEMET (local o en el
   servidor), los favoritos y la ubicación no se envían a terceros. La ubicación se pide
   solo al pulsar «Cerca de mí» y no se guarda.
@@ -104,11 +115,13 @@ decisión explícita del usuario y actualización de este documento.
 
 ## 5. Plataformas y permisos
 
-- **Android**: `INTERNET`, `ACCESS_COARSE_LOCATION` y `ACCESS_FINE_LOCATION`. No se pide
-  ubicación en segundo plano ni servicios en primer plano. `minSdk` el de Flutter.
-- **iOS**: `NSLocationWhenInUseUsageDescription` en español; la app no usa ubicación en
-  segundo plano. El release de iOS se publica **sin firmar** hasta que el usuario decida
-  usar una cuenta de desarrollador Apple.
+- **Android**: `INTERNET`, `POST_NOTIFICATIONS`, `ACCESS_COARSE_LOCATION` y
+  `ACCESS_FINE_LOCATION`. No se pide ubicación en segundo plano ni servicios en primer
+  plano. `minSdk` el de Flutter; WorkManager comprueba avisos cada unos 30 minutos.
+- **iOS**: `NSLocationWhenInUseUsageDescription` en español, permiso de notificaciones y
+  `UIBackgroundModes`/`BGTaskScheduler` para la comprobación best effort. La app no usa
+  ubicación en segundo plano. El release de iOS se publica **sin firmar** hasta que el
+  usuario decida usar una cuenta de desarrollador Apple.
 - **Linux/Windows**: la ubicación puede no estar disponible; la búsqueda por cercanía
   muestra un mensaje claro y el resto de la app sigue funcionando.
 - **Web/Docker**: la geolocalización depende del navegador y de HTTPS; el resto funciona
@@ -260,15 +273,22 @@ decisión explícita del usuario y actualización de este documento.
     proxy de solo lectura, sin logs de clave ni query strings y sin exponer
     `AEMET_API_KEY` a los dispositivos. El token es extractable de los binarios: no se
     publican APK fuera del círculo privado.
+13. Los avisos oficiales se obtienen del feed público CAP de AEMET y de sus XML, sin
+    clave, y se filtran en el dispositivo; el proxy web solo expone `/aemet-avisos`
+    público. La app no sustituye a los canales oficiales de emergencia.
+14. Las notificaciones son locales y opcionales: no hay push, cuentas ni telemetría.
+    Android puede comprobar en segundo plano con WorkManager; iOS es best effort y no
+    funciona con la app terminada. La web solo notifica con la página abierta y permiso
+    explícito. No se promete entrega inmediata.
 
 ## 12. Estado y siguientes pasos
 
 Capacidades entregadas: esqueleto multiplataforma, tema y shell Tolocha, favoritos,
 catálogos locales de municipios y estaciones, previsión diaria y horaria, observación y
-climatología de estaciones, mapas de radar (RainViewer y AEMET), búsqueda por provincia,
+climatología de estaciones, mapas de radar (RainViewer y AEMET), avisos oficiales CAP
+filtrados por favoritos, notificaciones locales de avisos, búsqueda por provincia,
 comunidad y cercanía, ajustes, modo servidor central de clave AEMET, CI/CD y publicación.
 
-Siguientes pasos posibles (cada uno como change nuevo): avisos meteorológicos CAP,
-predicción de playas y montaña, satélite y rayos embebidos, mapas offline, notificaciones
-de avisos, widgets de Android/iOS, firma y publicación en App Store/Play Store, y
-exportación de datos.
+Siguientes pasos posibles (cada uno como change nuevo): predicción de playas y montaña,
+satélite y rayos embebidos, mapas offline, widgets de Android/iOS, firma y publicación en
+App Store/Play Store, y exportación de datos.

@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://www.aemet.es/es/eltiempo/prediccion/avisos</id>
+  <title>AEMET - Avisos de fenómenos meteorológicos adversos - España</title>
+  <subtitle>Avisos de fenómenos meteorológicos adversos según el Plan Meteoalerta de la Agencia Estatal de Meteorología (AEMET) para España.</subtitle>
+  <link href="https://www.aemet.es/es/eltiempo/prediccion/avisos"/>
+  <author>
+    <name>Agencia Estatal de Meteorología. AEMET</name>
+  </author>
+  <rights>https://www.aemet.es/es/nota_legal</rights>
+  <updated>2026-11-22T08:02:29+00:00</updated>
+  <logo>https://www.aemet.es/imagenes/gif/logo_AEMET_web.gif</logo>
+  <entry>
+    <title>Estado completo de avisos para España</title>
+    <summary>Fichero tar.gz que contiene todos los avisos para Península, Illes Balears, Ceuta y Melilla de 09:02 22-11-2026 CET (UTC+1) a 23:59 24-11-2026 CET (UTC+1), y para Canarias de 08:02 22-11-2026 WET (UTC) a 23:59 24-11-2026 WET (UTC).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122080229_AFAE.tar.gz"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122080229_AFAE.tar.gz</id>
+    <updated>2026-11-22T08:02:29+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Costeros. Sierra Tramontana</title>
+    <summary>Aviso de costeros de nivel amarillo de 09:00 22-11-2026 CET (UTC+1) a 03:59 23-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122080229_AFAZ645401COCO2303.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122080229_AFAZ645401COCO2303.xml</id>
+    <updated>2026-11-22T08:02:29+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Costeros. Norte y nordeste de Mallorca</title>
+    <summary>Aviso de costeros de nivel amarillo de 09:00 22-11-2026 CET (UTC+1) a 03:59 23-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122080229_AFAZ645402COCO2303.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122080229_AFAZ645402COCO2303.xml</id>
+    <updated>2026-11-22T08:02:29+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Costeros. Menorca</title>
+    <summary>Aviso de costeros de nivel amarillo de 09:00 22-11-2026 CET (UTC+1) a 03:59 23-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122080229_AFAZ645501COCO2303.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122080229_AFAZ645501COCO2303.xml</id>
+    <updated>2026-11-22T08:02:29+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Costeros. Ampurdán</title>
+    <summary>Aviso de costeros de nivel amarillo de 09:00 22-11-2026 CET (UTC+1) a 23:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122074133_AFAZ691703COCO2223.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122074133_AFAZ691703COCO2223.xml</id>
+    <updated>2026-11-22T07:41:33+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel naranja. Costeros. Litoral cántabro</title>
+    <summary>Aviso de costeros de nivel naranja de 08:00 22-11-2026 CET (UTC+1) a 11:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073907_AFAZ663901COCO2211.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073907_AFAZ663901COCO2211.xml</id>
+    <updated>2026-11-22T07:39:07+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel naranja. Costeros. Gipuzkoa litoral</title>
+    <summary>Aviso de costeros de nivel naranja de 08:00 22-11-2026 CET (UTC+1) a 11:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073907_AFAZ752001COCO2211.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073907_AFAZ752001COCO2211.xml</id>
+    <updated>2026-11-22T07:39:07+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel naranja. Costeros. Bizkaia litoral</title>
+    <summary>Aviso de costeros de nivel naranja de 08:00 22-11-2026 CET (UTC+1) a 11:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073907_AFAZ754801COCO2211.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073907_AFAZ754801COCO2211.xml</id>
+    <updated>2026-11-22T07:39:07+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Costeros. Litoral cántabro</title>
+    <summary>Aviso de costeros de nivel amarillo de 12:00 22-11-2026 CET (UTC+1) a 21:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073907_AFAZ663901COCO2221.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073907_AFAZ663901COCO2221.xml</id>
+    <updated>2026-11-22T07:39:07+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Costeros. Gipuzkoa litoral</title>
+    <summary>Aviso de costeros de nivel amarillo de 12:00 22-11-2026 CET (UTC+1) a 21:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073907_AFAZ752001COCO2221.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073907_AFAZ752001COCO2221.xml</id>
+    <updated>2026-11-22T07:39:07+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Costeros. Bizkaia litoral</title>
+    <summary>Aviso de costeros de nivel amarillo de 12:00 22-11-2026 CET (UTC+1) a 21:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073907_AFAZ754801COCO2221.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073907_AFAZ754801COCO2221.xml</id>
+    <updated>2026-11-22T07:39:07+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Costeros. Noroeste de A Coruña</title>
+    <summary>Aviso de costeros de nivel amarillo de 08:00 22-11-2026 CET (UTC+1) a 14:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073453_AFAZ711501COCO2214.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073453_AFAZ711501COCO2214.xml</id>
+    <updated>2026-11-22T07:34:53+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Costeros. Oeste de A Coruña</title>
+    <summary>Aviso de costeros de nivel amarillo de 08:00 22-11-2026 CET (UTC+1) a 11:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073453_AFAZ711502COCO2211.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073453_AFAZ711502COCO2211.xml</id>
+    <updated>2026-11-22T07:34:53+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Costeros. Suroeste de A Coruña</title>
+    <summary>Aviso de costeros de nivel amarillo de 08:00 22-11-2026 CET (UTC+1) a 08:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073453_AFAZ711504COCO2208.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073453_AFAZ711504COCO2208.xml</id>
+    <updated>2026-11-22T07:34:53+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Costeros. A Mariña</title>
+    <summary>Aviso de costeros de nivel amarillo de 08:00 22-11-2026 CET (UTC+1) a 14:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073453_AFAZ712701COCO2214.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261122073453_AFAZ712701COCO2214.xml</id>
+    <updated>2026-11-22T07:34:53+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Litoral norte de Alicante</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 03:00 22-11-2026 CET (UTC+1) a 11:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103633_AFAZ770301VIRM2211.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103633_AFAZ770301VIRM2211.xml</id>
+    <updated>2026-11-21T10:36:33+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Interior de Alicante</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 03:00 22-11-2026 CET (UTC+1) a 11:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103633_AFAZ770302VIRM2211.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103633_AFAZ770302VIRM2211.xml</id>
+    <updated>2026-11-21T10:36:33+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Interior norte de Valencia</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 03:00 22-11-2026 CET (UTC+1) a 11:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103633_AFAZ774601VIRM2211.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103633_AFAZ774601VIRM2211.xml</id>
+    <updated>2026-11-21T10:36:33+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Interior sur de Valencia</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 03:00 22-11-2026 CET (UTC+1) a 11:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103633_AFAZ774603VIRM2211.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103633_AFAZ774603VIRM2211.xml</id>
+    <updated>2026-11-21T10:36:33+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Interior norte de Castellón</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 06:00 22-11-2026 CET (UTC+1) a 17:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103633_AFAZ771201VIRM2217.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103633_AFAZ771201VIRM2217.xml</id>
+    <updated>2026-11-21T10:36:33+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Gúdar y Maestrazgo</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 08:00 22-11-2026 CET (UTC+1) a 11:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ624402VIRM2211.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ624402VIRM2211.xml</id>
+    <updated>2026-11-21T10:36:09+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Prelitoral de Barcelona</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 08:00 22-11-2026 CET (UTC+1) a 17:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ690803VIRM2217.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ690803VIRM2217.xml</id>
+    <updated>2026-11-21T10:36:09+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Litoral de Barcelona</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 08:00 22-11-2026 CET (UTC+1) a 17:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ690804VIRM2217.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ690804VIRM2217.xml</id>
+    <updated>2026-11-21T10:36:09+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Depresión central de Tarragona</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 08:00 22-11-2026 CET (UTC+1) a 17:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ694301VIRM2217.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ694301VIRM2217.xml</id>
+    <updated>2026-11-21T10:36:09+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Prelitoral norte de Tarragona</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 08:00 22-11-2026 CET (UTC+1) a 17:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ694302VIRM2217.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ694302VIRM2217.xml</id>
+    <updated>2026-11-21T10:36:09+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Litoral norte de Tarragona</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 08:00 22-11-2026 CET (UTC+1) a 17:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ694303VIRM2217.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ694303VIRM2217.xml</id>
+    <updated>2026-11-21T10:36:09+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Litoral sur de Tarragona</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 08:00 22-11-2026 CET (UTC+1) a 17:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ694304VIRM2217.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ694304VIRM2217.xml</id>
+    <updated>2026-11-21T10:36:09+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Prelitoral sur de Tarragona</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 08:00 22-11-2026 CET (UTC+1) a 17:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ694305VIRM2217.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121103609_AFAZ694305VIRM2217.xml</id>
+    <updated>2026-11-21T10:36:09+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Costeros. Litoral occidental asturiano</title>
+    <summary>Aviso de costeros de nivel amarillo de 08:00 22-11-2026 CET (UTC+1) a 17:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121102417_AFAZ633301COCO2217.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121102417_AFAZ633301COCO2217.xml</id>
+    <updated>2026-11-21T10:24:17+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Costeros. Litoral oriental asturiano</title>
+    <summary>Aviso de costeros de nivel amarillo de 08:00 22-11-2026 CET (UTC+1) a 17:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121102417_AFAZ633302COCO2217.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121102417_AFAZ633302COCO2217.xml</id>
+    <updated>2026-11-21T10:24:17+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Sierra Tramontana</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 09:00 22-11-2026 CET (UTC+1) a 19:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121101423_AFAZ645401VIRM2219.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121101423_AFAZ645401VIRM2219.xml</id>
+    <updated>2026-11-21T10:14:23+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Norte y nordeste de Mallorca</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 09:00 22-11-2026 CET (UTC+1) a 19:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121101423_AFAZ645402VIRM2219.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121101423_AFAZ645402VIRM2219.xml</id>
+    <updated>2026-11-21T10:14:23+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Altiplano de Murcia</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 03:00 22-11-2026 CET (UTC+1) a 11:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121095207_AFAZ733001VIRM2211.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121095207_AFAZ733001VIRM2211.xml</id>
+    <updated>2026-11-21T09:52:07+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Vientos. Valle del Almanzora y Los Vélez</title>
+    <summary>Aviso de rachas máximas de nivel amarillo de 03:00 22-11-2026 CET (UTC+1) a 11:59 22-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121095146_AFAZ610401VIRM2211.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121095146_AFAZ610401VIRM2211.xml</id>
+    <updated>2026-11-21T09:51:46+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Lluvias. Cordillera Cantábrica de León</title>
+    <summary>Aviso de precipitación acumulada en 12 horas de nivel amarillo de 08:00 21-11-2026 CET (UTC+1) a 23:59 21-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121074122_AFAZ672401PRP22123.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121074122_AFAZ672401PRP22123.xml</id>
+    <updated>2026-11-21T07:41:22+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Lluvias. Bierzo de León</title>
+    <summary>Aviso de precipitación acumulada en 12 horas de nivel amarillo de 08:00 21-11-2026 CET (UTC+1) a 23:59 21-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121074122_AFAZ672402PRP22123.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121074122_AFAZ672402PRP22123.xml</id>
+    <updated>2026-11-21T07:41:22+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Lluvias. Meseta de Salamanca</title>
+    <summary>Aviso de precipitación acumulada en 12 horas de nivel amarillo de 08:00 21-11-2026 CET (UTC+1) a 23:59 21-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121074122_AFAZ673701PRP22123.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121074122_AFAZ673701PRP22123.xml</id>
+    <updated>2026-11-21T07:41:22+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Lluvias. Sistema Central de Salamanca</title>
+    <summary>Aviso de precipitación acumulada en 12 horas de nivel amarillo de 08:00 21-11-2026 CET (UTC+1) a 23:59 21-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121074122_AFAZ673702PRP22123.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121074122_AFAZ673702PRP22123.xml</id>
+    <updated>2026-11-21T07:41:22+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Lluvias. Sur de Salamanca</title>
+    <summary>Aviso de precipitación acumulada en 12 horas de nivel amarillo de 08:00 21-11-2026 CET (UTC+1) a 23:59 21-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121074122_AFAZ673703PRP22123.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121074122_AFAZ673703PRP22123.xml</id>
+    <updated>2026-11-21T07:41:22+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Lluvias. Sanabria</title>
+    <summary>Aviso de precipitación acumulada en 12 horas de nivel amarillo de 08:00 21-11-2026 CET (UTC+1) a 23:59 21-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121074122_AFAZ674901PRP22123.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121074122_AFAZ674901PRP22123.xml</id>
+    <updated>2026-11-21T07:41:22+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Lluvias. Meseta de Zamora</title>
+    <summary>Aviso de precipitación acumulada en 12 horas de nivel amarillo de 08:00 21-11-2026 CET (UTC+1) a 23:59 21-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121074122_AFAZ674902PRP22123.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261121074122_AFAZ674902PRP22123.xml</id>
+    <updated>2026-11-21T07:41:22+00:00</updated>
+  </entry>
+  <entry>
+    <title>Aviso. Nivel amarillo. Lluvias. Norte de Cáceres</title>
+    <summary>Aviso de precipitación acumulada en 12 horas de nivel amarillo de 06:00 21-11-2026 CET (UTC+1) a 23:59 21-11-2026 CET (UTC+1).</summary>
+    <link href="https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261120172756_AFAZ701001PRP22123.xml"/>
+    <id>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261120172756_AFAZ701001PRP22123.xml</id>
+    <updated>2026-11-20T17:27:56+00:00</updated>
+  </entry>
+</feed>

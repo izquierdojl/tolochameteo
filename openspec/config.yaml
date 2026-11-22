@@ -27,8 +27,9 @@ context: |
   precipitación, probabilidad, nieve, humedad, cota de nieve y UV; observación de
   estaciones (últimas horas y climatología diaria de los últimos días); mapas de
   radar de lluvia (RainViewer y composición de AEMET) sobre OpenStreetMap y enlaces
-  a los mapas oficiales de AEMET; búsqueda de municipios y estaciones por nombre,
-  provincia, comunidad autónoma y proximidad (GPS).
+  a los mapas oficiales de AEMET; avisos oficiales CAP filtrados por los favoritos,
+  con nivel, vigencia, polígonos y proximidad; búsqueda de municipios y estaciones por
+  nombre, provincia, comunidad autónoma y proximidad (GPS).
 
   Servidor central (opcional): para uso privado/familiar, la clave de AEMET puede
   vivir en un VPS con un proxy de solo lectura (server/proxy.mjs) que exige un token
@@ -47,6 +48,13 @@ context: |
   El resumen diario provisional de los últimos días se obtiene del endpoint público
   de la web de AEMET (`/es/api-eltiempo/udat/tablas-graficas/diario/...`), sin clave,
   y se etiqueta como provisional; no sustituye a la climatología validada.
+
+  Avisos: feed público Atom de AEMET y XML CAP 1.2, sin clave. La app descarga el
+  estado completo en `tar.gz` y filtra localmente por los polígonos de las zonas y la
+  proximidad a los favoritos; la web usa la ruta pública `/aemet-avisos` del proxy.
+  Las notificaciones de avisos son locales y opcionales (flutter_local_notifications),
+  sin push ni cuentas; Android comprueba en segundo plano con WorkManager e iOS best
+  effort. Los avisos no sustituyen a los canales oficiales de emergencia.
 
   Proceso: commits convencionales (feat|fix|docs|infra|refactor|test|chore;
   BREAKING → major) en español. Ramas: main = producción, dev = integración y
@@ -90,8 +98,9 @@ rules:
       Cada requisito usa el formato SHALL con cláusulas Given/When/Then cuando
       aplique.
     - >-
-      No inventar APIs ni servicios: AEMET OpenData y XML público, RainViewer,
-      OpenStreetMap e INE/IGN son las fuentes acordadas; no hay backend propio.
+      No inventar APIs ni servicios: AEMET OpenData y XML público, además del feed
+      CAP, RainViewer, OpenStreetMap e INE/IGN son las fuentes acordadas; no hay
+      backend propio.
     - >-
       Definir el comportamiento en estados de carga, error, sin clave de AEMET,
       sin conexión, sin permiso de ubicación y sin datos para una estación.
