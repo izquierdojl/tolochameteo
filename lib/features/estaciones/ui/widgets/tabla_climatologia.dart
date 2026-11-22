@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/models/observacion.dart';
 import '../../../../core/utilidades/formato.dart';
+import '../../../../core/utilidades/orden.dart';
 
 class TablaClimatologia extends StatelessWidget {
   const TablaClimatologia({super.key, required this.dias, this.hoy});
@@ -13,6 +14,7 @@ class TablaClimatologia extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     if (dias.isEmpty) return const SizedBox.shrink();
+    final ordenados = masRecientePrimero(dias, (dia) => dia.fecha);
 
     final referencia = hoy ?? DateTime.now();
     final ayer = DateTime(
@@ -20,7 +22,7 @@ class TablaClimatologia extends StatelessWidget {
       referencia.month,
       referencia.day - 1,
     );
-    final ultima = dias.last.fecha;
+    final ultima = ordenados.first.fecha;
     final sinValidar = ultima.isBefore(
       DateTime(ayer.year, ayer.month, ayer.day),
     );
@@ -53,7 +55,7 @@ class TablaClimatologia extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
-                formatearRangoDias(dias.first.fecha, dias.last.fecha),
+                formatearRangoDias(ordenados.last.fecha, ordenados.first.fecha),
                 key: const ValueKey('tabla-climatologia-periodo'),
                 style: tema.textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w600,
@@ -130,7 +132,7 @@ class TablaClimatologia extends StatelessWidget {
                   DataColumn(label: Text('Racha')),
                 ],
                 rows: [
-                  for (final dia in dias)
+                  for (final dia in ordenados)
                     DataRow(
                       cells: [
                         DataCell(Text(formatearFechaCorta(dia.fecha))),

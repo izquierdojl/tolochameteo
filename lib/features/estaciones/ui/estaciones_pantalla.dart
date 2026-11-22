@@ -11,7 +11,9 @@ import '../../configuracion/ui/configuracion_controller.dart';
 import '../../favoritos/ui/favoritos_controller.dart';
 import '../../prevision/ui/widgets/grafico_horas.dart';
 import 'observacion_controller.dart';
+import 'widgets/rejilla_datos_actuales.dart';
 import 'widgets/seccion_climatologia.dart';
+import 'widgets/tabla_observaciones_estacion.dart';
 
 class EstacionesPantalla extends StatefulWidget {
   const EstacionesPantalla({
@@ -313,7 +315,7 @@ class _ContenidoEstacion extends StatelessWidget {
           GraficoHoras(horas: horas),
           const SizedBox(height: 12),
         ],
-        _TablaObservaciones(observaciones: controlador.observaciones),
+        TablaObservacionesEstacion(observaciones: controlador.observaciones),
         const SizedBox(height: 12),
         SeccionClimatologia(
           diasValidados: controlador.climatologia,
@@ -354,13 +356,17 @@ class _TarjetaAhora extends StatelessWidget {
               children: [
                 Icon(Icons.thermostat, color: tema.colorScheme.primary),
                 const SizedBox(width: 8),
-                Text(
-                  'Ahora en ${observacion.ubicacion}',
-                  style: tema.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                Expanded(
+                  child: Text(
+                    'Ahora en ${observacion.ubicacion}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tema.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Text(
                   formatearHoraDato(observacion.fecha),
                   style: tema.textTheme.labelSmall?.copyWith(
@@ -401,46 +407,44 @@ class _TarjetaAhora extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _Dato(
+            RejillaDatosActuales(
+              datos: [
+                DatoActual(
                   icono: Icons.opacity,
                   etiqueta: 'Humedad',
                   valor: formatearHumedad(observacion.humedad),
                 ),
-                _Dato(icono: Icons.air, etiqueta: 'Viento', valor: viento),
-                _Dato(
+                DatoActual(icono: Icons.air, etiqueta: 'Viento', valor: viento),
+                DatoActual(
                   icono: Icons.speed,
                   etiqueta: 'Racha',
                   valor: formatearRacha(observacion.rachaMax),
                 ),
-                _Dato(
+                DatoActual(
                   icono: Icons.water_drop_outlined,
                   etiqueta: 'Precipitación',
                   valor: formatearPrecipitacion(observacion.precipitacion),
                 ),
-                _Dato(
+                DatoActual(
                   icono: Icons.ac_unit,
                   etiqueta: 'Nieve',
                   valor: formatearPrecipitacion(observacion.nieve),
                 ),
-                _Dato(
+                DatoActual(
                   icono: Icons.compress,
                   etiqueta: 'Presión',
                   valor: observacion.presion == null
                       ? '—'
                       : '${observacion.presion!.round()} hPa',
                 ),
-                _Dato(
+                DatoActual(
                   icono: Icons.visibility_outlined,
                   etiqueta: 'Visibilidad',
                   valor: observacion.visibilidad == null
                       ? '—'
                       : '${observacion.visibilidad!.round()} m',
                 ),
-                _Dato(
+                DatoActual(
                   icono: Icons.wb_sunny_outlined,
                   etiqueta: 'Insolación',
                   valor: observacion.insolacion == null
@@ -448,150 +452,6 @@ class _TarjetaAhora extends StatelessWidget {
                       : '${observacion.insolacion!.toStringAsFixed(1)} h',
                 ),
               ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Dato extends StatelessWidget {
-  const _Dato({
-    required this.icono,
-    required this.etiqueta,
-    required this.valor,
-  });
-
-  final IconData icono;
-  final String etiqueta;
-  final String valor;
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    return Container(
-      width: 158,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: tema.colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Icon(icono, size: 18, color: tema.colorScheme.onSurfaceVariant),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  etiqueta,
-                  style: tema.textTheme.labelSmall?.copyWith(
-                    color: tema.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                Text(
-                  valor,
-                  style: tema.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TablaObservaciones extends StatelessWidget {
-  const _TablaObservaciones({required this.observaciones});
-
-  final List<Observacion> observaciones;
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    if (observaciones.isEmpty) return const SizedBox.shrink();
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                'Últimas horas',
-                style: tema.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: DataTable(
-                columnSpacing: 18,
-                horizontalMargin: 8,
-                headingRowHeight: 36,
-                dataRowMinHeight: 34,
-                dataRowMaxHeight: 40,
-                headingTextStyle: tema.textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: tema.colorScheme.onSurfaceVariant,
-                ),
-                dataTextStyle: tema.textTheme.bodySmall,
-                columns: const [
-                  DataColumn(label: Text('Hora')),
-                  DataColumn(label: Text('Temp.')),
-                  DataColumn(label: Text('Sens.')),
-                  DataColumn(label: Text('Hum.')),
-                  DataColumn(label: Text('Prec.')),
-                  DataColumn(label: Text('Viento')),
-                  DataColumn(label: Text('Racha')),
-                ],
-                rows: [
-                  for (final observacion in observaciones)
-                    DataRow(
-                      cells: [
-                        DataCell(Text(formatearHoraDato(observacion.fecha))),
-                        DataCell(
-                          Text(
-                            formatearTemperatura(observacion.temperatura),
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: tema.colorScheme.tertiary,
-                            ),
-                          ),
-                        ),
-                        DataCell(
-                          Text(formatearTemperatura(observacion.sensacion)),
-                        ),
-                        DataCell(Text(formatearHumedad(observacion.humedad))),
-                        DataCell(
-                          Text(
-                            formatearPrecipitacion(observacion.precipitacion),
-                          ),
-                        ),
-                        DataCell(
-                          Text(
-                            formatearViento(
-                              observacion.vientoVelocidad,
-                              direccion: formatearDireccionGrados(
-                                observacion.vientoDireccion,
-                              ),
-                            ),
-                          ),
-                        ),
-                        DataCell(Text(formatearRacha(observacion.rachaMax))),
-                      ],
-                    ),
-                ],
-              ),
             ),
           ],
         ),

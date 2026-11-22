@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tolochameteo/core/models/resumen_diario.dart';
+import 'package:tolochameteo/core/utilidades/formato.dart';
 import 'package:tolochameteo/features/estaciones/ui/widgets/tabla_resumen_reciente.dart';
 
 void main() {
@@ -54,6 +55,16 @@ void main() {
     expect(find.text('1,2 mm'), findsNWidgets(2));
     expect(find.text('6,4 m/s'), findsNWidgets(2));
     expect(find.text('11,7 m/s'), findsNWidgets(2));
+
+    final tabla = tester.widget<DataTable>(find.byType(DataTable));
+    expect(
+      (tabla.rows.first.cells.first.child as Text).data,
+      formatearFechaCorta(DateTime(2026, 11, 20)),
+    );
+    expect(
+      (tabla.rows.last.cells.first.child as Text).data,
+      formatearFechaCorta(DateTime(2026, 11, 19)),
+    );
 
     final tema = Theme.of(tester.element(find.byType(TablaResumenReciente)));
     final chip = tester.widget<Container>(
