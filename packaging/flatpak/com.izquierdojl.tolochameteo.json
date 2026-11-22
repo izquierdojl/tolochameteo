@@ -22,7 +22,7 @@
         "cp -r . /app/tolochameteo/",
         "install -Dm755 tolochameteo-wrapper.sh /app/bin/tolochameteo",
         "install -Dm644 com.izquierdojl.tolochameteo.desktop /app/share/applications/com.izquierdojl.tolochameteo.desktop",
-        "install -Dm644 tolochameteo.png /app/share/icons/hicolor/1024x1024/apps/com.izquierdojl.tolochameteo.png"
+        "install -Dm644 tolochameteo.png /app/share/icons/hicolor/512x512/apps/com.izquierdojl.tolochameteo.png"
       ],
       "sources": [
         {
