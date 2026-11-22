@@ -286,8 +286,8 @@ decisión explícita del usuario y actualización de este documento.
 Capacidades entregadas: esqueleto multiplataforma, tema y shell Tolocha, favoritos,
 catálogos locales de municipios y estaciones, previsión diaria y horaria, observación y
 climatología de estaciones, mapas de radar (RainViewer y AEMET), avisos oficiales CAP
-filtrados por favoritos, búsqueda por provincia, comunidad y cercanía, ajustes, modo
-servidor central de clave AEMET, CI/CD y publicación.
+filtrados por favoritos, notificaciones locales de avisos, búsqueda por provincia,
+comunidad y cercanía, ajustes, modo servidor central de clave AEMET, CI/CD y publicación.
 
 Siguientes pasos posibles (cada uno como change nuevo): predicción de playas y montaña,
 satélite y rayos embebidos, mapas offline, widgets de Android/iOS, firma y publicación en

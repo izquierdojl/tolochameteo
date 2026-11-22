@@ -29,6 +29,13 @@ Fecha: 2026-11-22.
 - `npm run verify`: formato, análisis y 194 tests en verde.
 - `scripts/check_changes.sh` y `scripts/check_openspec_config.sh`: correctos.
 
+## Cierre por decisión del usuario
+
+El usuario comprobará físicamente iOS, Windows y el callback en segundo plano en sus
+dispositivos. Por decisión explícita, las tareas de verificación que no se pueden
+ejecutar en este host Linux se cierran y cualquier problema se tratará en una
+especificación nueva.
+
 ## Limitaciones de este entorno
 
 - La compilación de iOS no está disponible en Linux (`flutter build ios` no

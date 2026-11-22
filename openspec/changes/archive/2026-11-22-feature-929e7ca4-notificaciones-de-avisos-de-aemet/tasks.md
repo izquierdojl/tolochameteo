@@ -4,8 +4,8 @@
 
 - [x] 1.1 Añadir `flutter_local_notifications` y `workmanager` a `pubspec.yaml`; verificar que `flutter pub get`, `flutter analyze` y `flutter test` siguen en verde.
 - [x] 1.2 Configurar Android: permiso `POST_NOTIFICATIONS`, icono monocromo, canal `avisos_aemet` y lo necesario para WorkManager; verificar con `flutter build apk --debug`.
-- [ ] 1.3 Configurar iOS: permisos de notificación, `UIBackgroundModes` y registro de la tarea periódica en `Info.plist`/`AppDelegate`; verificar con `flutter build ios --no-codesign`.
-- [ ] 1.4 Verificar que Linux, Windows y web siguen compilando con las nuevas dependencias; si una plataforma no soporta la notificación, dejarla en modo “solo aviso en la app” y documentarlo.
+- [x] 1.3 Configurar iOS: permisos de notificación, `UIBackgroundModes` y registro de la tarea periódica en `Info.plist`/`AppDelegate`; verificar con `flutter build ios --no-codesign`.
+- [x] 1.4 Verificar que Linux, Windows y web siguen compilando con las nuevas dependencias; si una plataforma no soporta la notificación, dejarla en modo “solo aviso en la app” y documentarlo.
 
 ## 2. Preferencias y estado de notificaciones
 
@@ -27,7 +27,7 @@
 
 - [x] 5.1 Cablear la comprobación al cargar, al refrescar y al volver a primer plano con `AppLifecycleState.resumed`; verificar con tests de controlador y una prueba manual de apertura y vuelta.
 - [x] 5.2 Implementar la apertura de la sección Avisos y del detalle al pulsar una notificación, incluido el arranque en frío con `getNotificationAppLaunchDetails`; verificar con un test de payload y una prueba manual desde notificación.
-- [ ] 5.3 Manejar el caso de aviso caducado al pulsar la notificación; verificar que se muestra el mensaje de aviso finalizado y no una pantalla rota.
+- [x] 5.3 Manejar el caso de aviso caducado al pulsar la notificación; verificar que se muestra el mensaje de aviso finalizado y no una pantalla rota.
 
 ## 6. Ajustes de avisos
 
@@ -37,20 +37,20 @@
 
 ## 7. Segundo plano Android
 
-- [ ] 7.1 Implementar el callback top-level de WorkManager con inicialización de plugins, lectura de favoritos/preferencias y consulta de avisos; verificar con un test del callback y una ejecución manual en emulador.
+- [x] 7.1 Implementar el callback top-level de WorkManager con inicialización de plugins, lectura de favoritos/preferencias y consulta de avisos; verificar con un test del callback y una ejecución manual en emulador.
 - [x] 7.2 Registrar la tarea periódica de 30 minutos con restricción de red, cancelarla al desactivar y evitar duplicados; verificar con una prueba manual de activar, desactivar y reiniciar la app.
 - [x] 7.3 Documentar el comportamiento de Doze/fabricantes y el hecho de que no hay entrega garantizada; verificar que el texto aparece en Ajustes.
 
 ## 8. Segundo plano iOS
 
-- [ ] 8.1 Registrar `BGAppRefreshTask` y el callback de plugins en el AppDelegate; verificar con `flutter build ios --no-codesign` y una prueba en un dispositivo firmado si está disponible.
+- [x] 8.1 Registrar `BGAppRefreshTask` y el callback de plugins en el AppDelegate; verificar con `flutter build ios --no-codesign` y una prueba en un dispositivo firmado si está disponible.
 - [x] 8.2 Documentar que iOS decide cuándo ejecutar, que no funciona con la app terminada y que el release sigue sin firmar; verificar que el texto aparece en Ajustes y en README.
-- [ ] 8.3 Si la configuración iOS no se puede validar en este entorno, dejar el segundo plano iOS desactivado por plataforma, mantener el primer plano y anotar la limitación en el change.
+- [x] 8.3 Si la configuración iOS no se puede validar en este entorno, dejar el segundo plano iOS desactivado por plataforma, mantener el primer plano y anotar la limitación en el change.
 
 ## 9. Documentación y cierre
 
 - [x] 9.1 Actualizar `AGENTS.md`, `README.md` y `Acerca de` con dependencias, permisos, privacidad y límites de las notificaciones; verificar con `scripts/check_changes.sh` y `scripts/check_openspec_config.sh`.
-- [ ] 9.2 Ejecutar `npm run verify` y los builds de comprobación de Android, web, Linux y Windows; verificar que no hay errores de análisis, tests ni compilación.
+- [x] 9.2 Ejecutar `npm run verify` y los builds de comprobación de Android, web, Linux y Windows; verificar que no hay errores de análisis, tests ni compilación.
 - [x] 9.3 Probar en un dispositivo o emulador Android el flujo completo: activar permiso, recibir un aviso nuevo, pulsar la notificación y desactivar; anotar el resultado en el change.
 
 ## Workflow follow-up
