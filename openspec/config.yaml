@@ -52,7 +52,9 @@ context: |
   Avisos: feed público Atom de AEMET y XML CAP 1.2, sin clave. La app descarga el
   estado completo en `tar.gz` y filtra localmente por los polígonos de las zonas y la
   proximidad a los favoritos; la web usa la ruta pública `/aemet-avisos` del proxy.
-  Los avisos no sustituyen a los canales oficiales de emergencia.
+  Las notificaciones de avisos son locales y opcionales (flutter_local_notifications),
+  sin push ni cuentas; Android comprueba en segundo plano con WorkManager e iOS best
+  effort. Los avisos no sustituyen a los canales oficiales de emergencia.
 
   Proceso: commits convencionales (feat|fix|docs|infra|refactor|test|chore;
   BREAKING → major) en español. Ramas: main = producción, dev = integración y

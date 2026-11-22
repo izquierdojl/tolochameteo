@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/widgets/estados.dart';
 import '../../avisos/ui/avisos_controller.dart';
+import '../../avisos/ui/notificaciones_avisos_pantalla.dart';
 import 'acerca_de_pantalla.dart';
 import 'configuracion_controller.dart';
 
@@ -365,6 +366,19 @@ class _ConfiguracionPantallaState extends State<ConfiguracionPantalla> {
                   'favorito. El radio no cambia los avisos «afectados».',
                   style: tema.textTheme.labelSmall?.copyWith(
                     color: tema.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const NotificacionesAvisosPantalla(),
+                      ),
+                    ),
+                    icon: const Icon(Icons.notifications_active_outlined),
+                    label: const Text('Notificaciones de avisos'),
                   ),
                 ),
               ],

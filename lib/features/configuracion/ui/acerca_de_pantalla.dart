@@ -119,8 +119,8 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
                   title: const Text('Privacidad'),
                   subtitle: const Text(
                     'Sin cuentas, sin telemetría y sin backend propio. Los '
-                    'favoritos y la clave de AEMET se guardan en el '
-                    'dispositivo.',
+                    'favoritos, la clave de AEMET y las preferencias de '
+                    'notificaciones se guardan en el dispositivo.',
                   ),
                 ),
                 const Divider(height: 1),

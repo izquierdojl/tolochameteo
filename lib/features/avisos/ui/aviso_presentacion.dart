@@ -20,7 +20,7 @@ String detalleFavoritoAfectado(FavoritoAfectado afectado) {
       : 'estación';
   final situacion = afectado.dentro
       ? 'dentro de la zona'
-      : 'a ${formatearDistancia(afectado.distanciaKm)}';
+      : formatearDistancia(afectado.distanciaKm);
   return '${afectado.favorito.nombre} ($tipo) · $situacion';
 }
 

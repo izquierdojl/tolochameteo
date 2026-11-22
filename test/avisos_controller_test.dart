@@ -4,11 +4,18 @@ import 'package:tolochameteo/core/api/aemet_avisos_cliente.dart';
 import 'package:tolochameteo/core/api/aemet_error.dart';
 import 'package:tolochameteo/core/models/favorito.dart';
 import 'package:tolochameteo/core/models/municipio.dart';
+import 'package:tolochameteo/core/models/preferencias_avisos.dart';
 import 'package:tolochameteo/features/avisos/data/avisos_repositorio.dart';
 import 'package:tolochameteo/features/avisos/data/configuracion_avisos_repositorio.dart';
+import 'package:tolochameteo/features/avisos/data/estado_notificaciones_repositorio.dart';
+import 'package:tolochameteo/features/avisos/data/notificador_avisos.dart';
+import 'package:tolochameteo/features/avisos/data/preferencias_avisos_repositorio.dart';
 import 'package:tolochameteo/features/avisos/ui/avisos_controller.dart';
 import 'package:tolochameteo/features/favoritos/data/favoritos_repositorio.dart';
 import 'package:tolochameteo/features/favoritos/ui/favoritos_controller.dart';
+
+import 'avisos_test_helpers.dart' show avisoAfectadoDemo;
+import 'notificaciones_test_helpers.dart';
 
 class RepositorioAvisosFake extends AvisosRepositorio {
   RepositorioAvisosFake() : super(cliente: AemetAvisosCliente());
@@ -136,5 +143,48 @@ void main() {
     expect(controlador.error, isNotNull);
     expect(controlador.error, contains('No hay conexión'));
     expect(controlador.cargando, isFalse);
+  });
+
+  test('notifica los avisos nuevos después de cargar', () async {
+    final notificaciones = NotificacionesFake();
+    final preferencias = PreferenciasAvisosRepositorio();
+    await preferencias.guardar(
+      PreferenciasAvisos.porDefecto().copyWith(notificacionesActivas: true),
+    );
+    await EstadoNotificacionesRepositorio().guardar(
+      const EstadoNotificaciones(baselineHecho: true, niveles: {}),
+    );
+    final repo = RepositorioAvisosFake()
+      ..resultado = ResultadoAvisos(
+        avisos: [avisoAfectadoDemo()],
+        actualizado: DateTime.utc(2026, 11, 22, 9),
+        totalAvisosEspana: 1,
+      );
+    final conNotificador = AvisosController(
+      repositorio: repo,
+      favoritos: favoritos,
+      configuracion: ConfiguracionAvisosRepositorio(),
+      notificador: NotificadorAvisos(
+        preferencias: preferencias,
+        estado: EstadoNotificacionesRepositorio(),
+        notificaciones: notificaciones,
+      ),
+    );
+
+    await favoritos.alternarMunicipio(municipio);
+    await conNotificador.cargar();
+
+    expect(notificaciones.mostradas, hasLength(1));
+    conNotificador.dispose();
+  });
+
+  test('no vuelve a consultar si acaba de comprobar', () async {
+    await favoritos.alternarMunicipio(municipio);
+    await controlador.cargar();
+    final llamadas = repositorio.llamadas;
+
+    await controlador.comprobarSiToca();
+
+    expect(repositorio.llamadas, llamadas);
   });
 }

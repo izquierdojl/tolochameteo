@@ -17,11 +17,18 @@ import 'core/api/aemet_xml_cliente.dart';
 import 'core/catalogos/catalogo.dart';
 import 'core/repositorios/observacion_repositorio.dart';
 import 'core/repositorios/prevision_repositorio.dart';
+import 'core/servicios/notificaciones_plugin.dart';
 import 'core/servicios/radar.dart';
 import 'core/servicios/ubicacion.dart';
 import 'features/avisos/data/avisos_repositorio.dart';
 import 'features/avisos/data/configuracion_avisos_repositorio.dart';
+import 'features/avisos/data/estado_notificaciones_repositorio.dart';
+import 'features/avisos/data/notificador_avisos.dart';
+import 'features/avisos/data/preferencias_avisos_repositorio.dart';
+import 'features/avisos/data/segundo_plano.dart';
+import 'features/avisos/data/tarea_segundo_plano.dart';
 import 'features/avisos/ui/avisos_controller.dart';
+import 'features/avisos/ui/notificaciones_avisos_controller.dart';
 import 'features/configuracion/data/configuracion_repositorio.dart';
 import 'features/configuracion/ui/configuracion_controller.dart';
 import 'features/estaciones/ui/observacion_controller.dart';
@@ -101,12 +108,28 @@ Future<void> main() async {
     rainViewer: RainViewerCliente(),
     aemet: AemetRadarCliente(baseUrl: _aemetEltiempoBase),
   );
+  await inicializarSegundoPlano();
+  final notificaciones = NotificacionesAvisosPlugin();
+  await notificaciones.inicializar();
+  final preferenciasAvisos = PreferenciasAvisosRepositorio();
+  final notificador = NotificadorAvisos(
+    preferencias: preferenciasAvisos,
+    estado: EstadoNotificacionesRepositorio(),
+    notificaciones: notificaciones,
+  );
   final avisos = AvisosController(
     repositorio: AvisosRepositorio(cliente: avisosCliente),
     favoritos: favoritos,
     configuracion: ConfiguracionAvisosRepositorio(),
+    notificador: notificador,
   );
   await avisos.cargarRadio();
+  final notificacionesController = NotificacionesAvisosController(
+    preferencias: preferenciasAvisos,
+    notificaciones: notificaciones,
+    segundoPlano: ServicioSegundoPlanoWorkmanager(),
+  );
+  await notificacionesController.cargar();
 
   runApp(
     TolochaMeteoApp(
@@ -118,6 +141,7 @@ Future<void> main() async {
       explorar: explorar,
       mapas: mapas,
       avisos: avisos,
+      notificaciones: notificacionesController,
     ),
   );
   unawaited(avisos.cargar());
@@ -134,6 +158,7 @@ class TolochaMeteoApp extends StatelessWidget {
     required this.explorar,
     required this.mapas,
     required this.avisos,
+    required this.notificaciones,
   });
 
   final ConfiguracionController configuracion;
@@ -144,6 +169,7 @@ class TolochaMeteoApp extends StatelessWidget {
   final ExplorarController explorar;
   final MapasController mapas;
   final AvisosController avisos;
+  final NotificacionesAvisosController notificaciones;
 
   @override
   Widget build(BuildContext context) {
@@ -157,6 +183,7 @@ class TolochaMeteoApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: explorar),
         ChangeNotifierProvider.value(value: mapas),
         ChangeNotifierProvider.value(value: avisos),
+        ChangeNotifierProvider.value(value: notificaciones),
       ],
       child: Consumer<ConfiguracionController>(
         builder: (context, config, _) => MaterialApp(

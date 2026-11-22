@@ -5,21 +5,25 @@ import '../../../core/models/aviso.dart';
 import '../../favoritos/ui/favoritos_controller.dart';
 import '../data/avisos_repositorio.dart';
 import '../data/configuracion_avisos_repositorio.dart';
+import '../data/notificador_avisos.dart';
 
 class AvisosController extends ChangeNotifier {
   AvisosController({
     required AvisosRepositorio repositorio,
     required FavoritosController favoritos,
     required ConfiguracionAvisosRepositorio configuracion,
+    NotificadorAvisos? notificador,
   }) : _repositorio = repositorio,
        _favoritos = favoritos,
-       _configuracion = configuracion {
+       _configuracion = configuracion,
+       _notificador = notificador {
     _favoritos.addListener(_alCambiarFavoritos);
   }
 
   final AvisosRepositorio _repositorio;
   final FavoritosController _favoritos;
   final ConfiguracionAvisosRepositorio _configuracion;
+  final NotificadorAvisos? _notificador;
 
   ResultadoAvisos? _resultado;
   bool _cargando = false;
@@ -27,6 +31,7 @@ class AvisosController extends ChangeNotifier {
   String? _error;
   double _radioKm = ConfiguracionAvisosRepositorio.radioPorDefecto;
   int _generacion = 0;
+  DateTime? _ultimaComprobacion;
 
   ResultadoAvisos? get resultado => _resultado;
   bool get cargando => _cargando;
@@ -41,6 +46,21 @@ class AvisosController extends ChangeNotifier {
   NivelAviso? get nivelMaximo => _resultado?.nivelMaximo;
   int get totalAvisosEspana => _resultado?.totalAvisosEspana ?? 0;
   DateTime? get actualizado => _resultado?.actualizado;
+
+  AvisoAfectado? avisoPorClave(String clave) {
+    for (final aviso in avisos) {
+      if (aviso.aviso.clave == clave) return aviso;
+    }
+    return null;
+  }
+
+  Future<void> comprobarSiToca({
+    Duration minimo = const Duration(minutes: 10),
+  }) async {
+    final ultima = _ultimaComprobacion;
+    if (ultima != null && DateTime.now().difference(ultima) < minimo) return;
+    await cargar();
+  }
 
   Future<void> cargarRadio() async {
     _radioKm = await _configuracion.leerRadio();
@@ -58,6 +78,7 @@ class AvisosController extends ChangeNotifier {
       _cargado = true;
       _cargando = false;
       _error = null;
+      _ultimaComprobacion = DateTime.now();
       notifyListeners();
       return;
     }
@@ -66,6 +87,7 @@ class AvisosController extends ChangeNotifier {
     _error = null;
     notifyListeners();
 
+    ResultadoAvisos? cargado;
     try {
       final resultado = await _repositorio.cargar(
         favoritos: _favoritos.favoritos,
@@ -75,6 +97,8 @@ class AvisosController extends ChangeNotifier {
       if (generacion != _generacion) return;
       _resultado = resultado;
       _cargado = true;
+      _ultimaComprobacion = DateTime.now();
+      cargado = resultado;
     } on AemetError catch (error) {
       if (generacion != _generacion) return;
       _error = error.mensaje;
@@ -87,6 +111,14 @@ class AvisosController extends ChangeNotifier {
       if (generacion == _generacion) {
         _cargando = false;
         notifyListeners();
+      }
+    }
+
+    if (cargado != null) {
+      try {
+        await _notificador?.procesar(cargado.avisos);
+      } catch (_) {
+        // Un fallo de notificaciones no debe romper la sección de avisos.
       }
     }
   }

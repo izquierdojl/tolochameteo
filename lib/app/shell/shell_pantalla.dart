@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/models/favorito.dart';
+import '../../features/avisos/ui/aviso_detalle_pantalla.dart';
 import '../../features/avisos/ui/avisos_controller.dart';
 import '../../features/avisos/ui/avisos_pantalla.dart';
+import '../../features/avisos/ui/notificaciones_avisos_controller.dart';
 import '../../features/configuracion/ui/configuracion_pantalla.dart';
 import '../../features/estaciones/ui/estaciones_pantalla.dart';
 import '../../features/estaciones/ui/observacion_controller.dart';
@@ -25,19 +27,66 @@ class ShellPantalla extends StatefulWidget {
   State<ShellPantalla> createState() => _ShellPantallaState();
 }
 
-class _ShellPantallaState extends State<ShellPantalla> {
+class _ShellPantallaState extends State<ShellPantalla>
+    with WidgetsBindingObserver {
   late final ShellController _shell;
+  NotificacionesAvisosController? _notificaciones;
 
   @override
   void initState() {
     super.initState();
     _shell = ShellController();
+    WidgetsBinding.instance.addObserver(this);
+    _notificaciones = context.read<NotificacionesAvisosController>();
+    _notificaciones!.avisoPendiente.addListener(_alPulsarNotificacion);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_notificaciones?.avisoPendiente.value != null) {
+        _alPulsarNotificacion();
+      }
+    });
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _notificaciones?.avisoPendiente.removeListener(_alPulsarNotificacion);
     _shell.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !mounted) return;
+    context.read<AvisosController>().comprobarSiToca();
+  }
+
+  void _alPulsarNotificacion() {
+    final clave = _notificaciones?.avisoPendiente.value;
+    if (clave == null || clave.isEmpty) return;
+    _notificaciones?.limpiarAvisoPendiente();
+    _abrirAvisoPorClave(clave);
+  }
+
+  Future<void> _abrirAvisoPorClave(String clave) async {
+    final controlador = context.read<AvisosController>();
+    if (!controlador.cargado) {
+      await controlador.cargar();
+    }
+    if (!mounted) return;
+    final aviso = controlador.avisoPorClave(clave);
+    _irA(SeccionApp.avisos);
+    if (aviso == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Este aviso ya no está activo.')),
+      );
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AvisoDetallePantalla(aviso: aviso),
+      ),
+    );
   }
 
   void _irA(SeccionApp seccion) => _shell.irA(seccion);
