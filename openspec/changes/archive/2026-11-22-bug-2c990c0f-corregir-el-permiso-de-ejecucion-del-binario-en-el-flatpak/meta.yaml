@@ -1,0 +1,8 @@
+tipo: bug
+id: 2c990c0f
+titulo: "Corregir el permiso de ejecución del binario en el Flatpak"
+autor:
+  nombre: "izquierdojl"
+  email: "jlizquierdo@jlizquierdo.com"
+fecha: "2026-11-22T01:45:11+01:00"
+branch: dev
