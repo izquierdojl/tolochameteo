@@ -33,6 +33,8 @@ favoritos y mira el tiempo de un vistazo.
   completa.
 - **Estaciones de AEMET**: última observación, evolución de las últimas horas y
   climatología de los últimos días, con un resumen provisional separado.
+- **Avisos oficiales de AEMET**: nivel amarillo, naranja o rojo, zona, vigencia y
+  detalle, filtrados por tus municipios y estaciones favoritos. Funcionan sin clave.
 - **Mapas**: radar de lluvia de RainViewer, composición de radares de AEMET y
   enlaces a los mapas oficiales.
 - **Búsqueda** por nombre, provincia, comunidad autónoma y **cerca de mí**.
@@ -111,14 +113,16 @@ solo al pulsar «Cerca de mí» y no se almacena.
 ## Datos y atribución
 
 - **AEMET**: © AEMET. Autorizado el uso de la información y su reproducción
-  citando a AEMET como autora de la misma.
+  citando a AEMET como autora de la misma. Los avisos oficiales proceden del feed
+  público CAP y del Plan Meteoalerta.
 - **OpenStreetMap**: © OpenStreetMap contributors (ODbL).
 - **RainViewer**: radar global de lluvia.
 - Catálogo de municipios: INE/IGN a partir de `spanish-cities-info`.
 - Catálogo de estaciones: inventario de AEMET OpenData.
 
-Los mapas y la previsión necesitan conexión. La app avisa de ello y mantiene el
-resto de funciones operativas. Más detalle en [docs/datos.md](docs/datos.md).
+Los mapas, la previsión y los avisos necesitan conexión. La app avisa de ello y
+mantiene el resto de funciones operativas. Los avisos no sustituyen a los canales
+oficiales de emergencia. Más detalle en [docs/datos.md](docs/datos.md).
 
 ## Licencia
 

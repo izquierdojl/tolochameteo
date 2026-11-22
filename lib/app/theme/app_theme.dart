@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/models/aviso.dart';
+
 abstract final class Paleta {
   static const pine950 = Color(0xFF08100B);
   static const pine900 = Color(0xFF0F1A12);
@@ -32,6 +34,9 @@ class ColoresMeteo extends ThemeExtension<ColoresMeteo> {
     required this.viento,
     required this.aviso,
     required this.radar,
+    required this.avisoAmarillo,
+    required this.avisoNaranja,
+    required this.avisoRojo,
   });
 
   final Color tempMax;
@@ -40,6 +45,15 @@ class ColoresMeteo extends ThemeExtension<ColoresMeteo> {
   final Color viento;
   final Color aviso;
   final Color radar;
+  final Color avisoAmarillo;
+  final Color avisoNaranja;
+  final Color avisoRojo;
+
+  Color colorAviso(NivelAviso nivel) => switch (nivel) {
+    NivelAviso.amarillo => avisoAmarillo,
+    NivelAviso.naranja => avisoNaranja,
+    NivelAviso.rojo => avisoRojo,
+  };
 
   @override
   ColoresMeteo copyWith({
@@ -49,6 +63,9 @@ class ColoresMeteo extends ThemeExtension<ColoresMeteo> {
     Color? viento,
     Color? aviso,
     Color? radar,
+    Color? avisoAmarillo,
+    Color? avisoNaranja,
+    Color? avisoRojo,
   }) => ColoresMeteo(
     tempMax: tempMax ?? this.tempMax,
     tempMin: tempMin ?? this.tempMin,
@@ -56,6 +73,9 @@ class ColoresMeteo extends ThemeExtension<ColoresMeteo> {
     viento: viento ?? this.viento,
     aviso: aviso ?? this.aviso,
     radar: radar ?? this.radar,
+    avisoAmarillo: avisoAmarillo ?? this.avisoAmarillo,
+    avisoNaranja: avisoNaranja ?? this.avisoNaranja,
+    avisoRojo: avisoRojo ?? this.avisoRojo,
   );
 
   @override
@@ -68,6 +88,9 @@ class ColoresMeteo extends ThemeExtension<ColoresMeteo> {
       viento: Color.lerp(viento, other.viento, t)!,
       aviso: Color.lerp(aviso, other.aviso, t)!,
       radar: Color.lerp(radar, other.radar, t)!,
+      avisoAmarillo: Color.lerp(avisoAmarillo, other.avisoAmarillo, t)!,
+      avisoNaranja: Color.lerp(avisoNaranja, other.avisoNaranja, t)!,
+      avisoRojo: Color.lerp(avisoRojo, other.avisoRojo, t)!,
     );
   }
 }
@@ -149,6 +172,13 @@ abstract final class AppTheme {
           viento: oscuro ? Paleta.pine300 : Paleta.pine500,
           aviso: oscuro ? Paleta.ochre400 : Paleta.ochre600,
           radar: oscuro ? Paleta.moss400 : Paleta.moss500,
+          avisoAmarillo: oscuro
+              ? const Color(0xFFF4E72A)
+              : const Color(0xFF9A7400),
+          avisoNaranja: oscuro
+              ? const Color(0xFFF6BA2C)
+              : const Color(0xFFC45D00),
+          avisoRojo: oscuro ? const Color(0xFFFF7A7A) : const Color(0xFFC62828),
         ),
       ],
     );

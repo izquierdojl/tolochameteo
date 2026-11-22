@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
@@ -8,6 +10,7 @@ import 'package:provider/provider.dart';
 
 import 'app/shell/shell_pantalla.dart';
 import 'app/theme/app_theme.dart';
+import 'core/api/aemet_avisos_cliente.dart';
 import 'core/api/aemet_cliente.dart';
 import 'core/api/aemet_eltiempo_cliente.dart';
 import 'core/api/aemet_xml_cliente.dart';
@@ -16,6 +19,9 @@ import 'core/repositorios/observacion_repositorio.dart';
 import 'core/repositorios/prevision_repositorio.dart';
 import 'core/servicios/radar.dart';
 import 'core/servicios/ubicacion.dart';
+import 'features/avisos/data/avisos_repositorio.dart';
+import 'features/avisos/data/configuracion_avisos_repositorio.dart';
+import 'features/avisos/ui/avisos_controller.dart';
 import 'features/configuracion/data/configuracion_repositorio.dart';
 import 'features/configuracion/ui/configuracion_controller.dart';
 import 'features/estaciones/ui/observacion_controller.dart';
@@ -37,6 +43,10 @@ const _aemetEltiempoBase = String.fromEnvironment(
   'AEMET_ELTIEMPO_BASE',
   defaultValue: 'https://www.aemet.es/es/api-eltiempo',
 );
+const _aemetAvisosBase = String.fromEnvironment(
+  'AEMET_AVISOS_BASE',
+  defaultValue: 'https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos',
+);
 const _aemetServidorUrl = String.fromEnvironment(
   'AEMET_SERVER_URL',
   defaultValue: 'https://meteo.jlizquierdo.com',
@@ -50,6 +60,7 @@ Future<void> main() async {
   final cliente = AemetCliente(baseUrl: _aemetApiBase);
   final xml = AemetXmlCliente(baseUrl: _aemetXmlBase);
   final eltiempo = AemetEltiempoCliente(baseUrl: _aemetEltiempoBase);
+  final avisosCliente = AemetAvisosCliente(baseUrl: _aemetAvisosBase);
   final configuracion = ConfiguracionController(
     repositorio: ConfiguracionRepositorio(),
     cliente: cliente,
@@ -90,6 +101,12 @@ Future<void> main() async {
     rainViewer: RainViewerCliente(),
     aemet: AemetRadarCliente(baseUrl: _aemetEltiempoBase),
   );
+  final avisos = AvisosController(
+    repositorio: AvisosRepositorio(cliente: avisosCliente),
+    favoritos: favoritos,
+    configuracion: ConfiguracionAvisosRepositorio(),
+  );
+  await avisos.cargarRadio();
 
   runApp(
     TolochaMeteoApp(
@@ -100,8 +117,10 @@ Future<void> main() async {
       inicio: inicio,
       explorar: explorar,
       mapas: mapas,
+      avisos: avisos,
     ),
   );
+  unawaited(avisos.cargar());
 }
 
 class TolochaMeteoApp extends StatelessWidget {
@@ -114,6 +133,7 @@ class TolochaMeteoApp extends StatelessWidget {
     required this.inicio,
     required this.explorar,
     required this.mapas,
+    required this.avisos,
   });
 
   final ConfiguracionController configuracion;
@@ -123,6 +143,7 @@ class TolochaMeteoApp extends StatelessWidget {
   final InicioController inicio;
   final ExplorarController explorar;
   final MapasController mapas;
+  final AvisosController avisos;
 
   @override
   Widget build(BuildContext context) {
@@ -135,6 +156,7 @@ class TolochaMeteoApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: inicio),
         ChangeNotifierProvider.value(value: explorar),
         ChangeNotifierProvider.value(value: mapas),
+        ChangeNotifierProvider.value(value: avisos),
       ],
       child: Consumer<ConfiguracionController>(
         builder: (context, config, _) => MaterialApp(

@@ -38,10 +38,12 @@ COPY . .
 ARG AEMET_API_BASE=/aemet-api
 ARG AEMET_XML_BASE=/aemet-xml
 ARG AEMET_ELTIEMPO_BASE=/aemet-eltiempo
+ARG AEMET_AVISOS_BASE=/aemet-avisos
 RUN flutter build web --release --base-href / \
     --dart-define=AEMET_API_BASE=${AEMET_API_BASE} \
     --dart-define=AEMET_XML_BASE=${AEMET_XML_BASE} \
-    --dart-define=AEMET_ELTIEMPO_BASE=${AEMET_ELTIEMPO_BASE}
+    --dart-define=AEMET_ELTIEMPO_BASE=${AEMET_ELTIEMPO_BASE} \
+    --dart-define=AEMET_AVISOS_BASE=${AEMET_AVISOS_BASE}
 
 FROM nginx:1.29-alpine
 

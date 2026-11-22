@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/models/favorito.dart';
+import '../../features/avisos/ui/avisos_controller.dart';
+import '../../features/avisos/ui/avisos_pantalla.dart';
 import '../../features/configuracion/ui/configuracion_pantalla.dart';
 import '../../features/estaciones/ui/estaciones_pantalla.dart';
 import '../../features/estaciones/ui/observacion_controller.dart';
@@ -65,6 +67,10 @@ class _ShellPantallaState extends State<ShellPantalla> {
       alVerEstacion: _verEstacion,
       alExplorar: _explorar,
       alAjustes: () => _irA(SeccionApp.ajustes),
+      alAvisos: () => _irA(SeccionApp.avisos),
+    ),
+    SeccionApp.avisos => AvisosPantalla(
+      alExplorar: () => _explorar(TipoFavorito.municipio),
     ),
     SeccionApp.prevision => PrevisionPantalla(
       alExplorar: () => _explorar(TipoFavorito.municipio),
@@ -86,52 +92,57 @@ class _ShellPantallaState extends State<ShellPantalla> {
     return ChangeNotifierProvider.value(
       value: _shell,
       child: Consumer<ShellController>(
-        builder: (context, shell, _) => LayoutBuilder(
-          builder: (context, constraints) {
-            final ancho = constraints.maxWidth >= 900;
-            final cuerpo = IndexedStack(
-              index: SeccionApp.values.indexOf(shell.seccion),
-              children: [
-                for (final seccion in SeccionApp.values)
-                  if (shell.visitada(seccion))
-                    _construir(seccion)
-                  else
-                    const SizedBox.shrink(),
-              ],
-            );
+        builder: (context, shell, _) {
+          final avisos = context.watch<AvisosController>();
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final ancho = constraints.maxWidth >= 900;
+              final cuerpo = IndexedStack(
+                index: SeccionApp.values.indexOf(shell.seccion),
+                children: [
+                  for (final seccion in SeccionApp.values)
+                    if (shell.visitada(seccion))
+                      _construir(seccion)
+                    else
+                      const SizedBox.shrink(),
+                ],
+              );
 
-            if (ancho) {
+              if (ancho) {
+                return Scaffold(
+                  appBar: AppBar(title: const CabeceraTolocha()),
+                  body: Row(
+                    children: [
+                      SizedBox(
+                        width: 300,
+                        child: MenuLateral(
+                          seccion: shell.seccion,
+                          onSeleccionar: _irA,
+                          avisosCount: avisos.avisos.length,
+                        ),
+                      ),
+                      const VerticalDivider(width: 1),
+                      Expanded(child: cuerpo),
+                    ],
+                  ),
+                );
+              }
+
               return Scaffold(
                 appBar: AppBar(title: const CabeceraTolocha()),
-                body: Row(
-                  children: [
-                    SizedBox(
-                      width: 300,
-                      child: MenuLateral(
-                        seccion: shell.seccion,
-                        onSeleccionar: _irA,
-                      ),
-                    ),
-                    const VerticalDivider(width: 1),
-                    Expanded(child: cuerpo),
-                  ],
+                drawer: MenuLateral(
+                  seccion: shell.seccion,
+                  avisosCount: avisos.avisos.length,
+                  onSeleccionar: (seccion) {
+                    _irA(seccion);
+                    Navigator.of(context).pop();
+                  },
                 ),
+                body: cuerpo,
               );
-            }
-
-            return Scaffold(
-              appBar: AppBar(title: const CabeceraTolocha()),
-              drawer: MenuLateral(
-                seccion: shell.seccion,
-                onSeleccionar: (seccion) {
-                  _irA(seccion);
-                  Navigator.of(context).pop();
-                },
-              ),
-              body: cuerpo,
-            );
-          },
-        ),
+            },
+          );
+        },
       ),
     );
   }

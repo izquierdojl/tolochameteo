@@ -19,6 +19,17 @@
 - La observación no incluye estado del cielo; la app no lo inventa y usa el
   termómetro como referencia visual.
 
+## Avisos oficiales
+
+- **Fuente**: feed público Atom de AEMET y XML CAP 1.2, sin clave.
+- **Filtrado local**: se descarga el estado completo en `tar.gz`, se extraen los CAP
+  activos y se cruzan sus polígonos con los favoritos. «Afecta» significa que la
+  coordenada está dentro de la zona; «cerca» que está fuera pero dentro del radio
+  configurado (15 km por defecto).
+- **Niveles**: amarillo, naranja y rojo. Los avisos verdes no se muestran.
+- **Web**: se sirve por la ruta pública `/aemet-avisos` del proxy para evitar CORS.
+- La app no sustituye a los canales oficiales de emergencia.
+
 ## Catálogos locales
 
 - **Municipios**: INE/IGN a partir del dataset `spanish-cities-info`, con
@@ -44,6 +55,7 @@
 | Observación de estación | 5 min |
 | Climatología validada | 30 min |
 | Resumen diario provisional | 10 min |
+| Avisos CAP | 5 min |
 
 La recarga manual limpia la caché y vuelve a consultar.
 
@@ -63,7 +75,7 @@ UI: °C, km/h, mm, m, hPa y horas. Las fechas y números se muestran en español
 ## Atribuciones
 
 - **AEMET**: © AEMET. Autorizado el uso de la información y su reproducción
-  citando a AEMET como autora de la misma.
+  citando a AEMET como autora de la misma. Avisos oficiales del Plan Meteoalerta.
   <https://www.aemet.es/es/nota_legal>
 - **OpenStreetMap**: © OpenStreetMap contributors (ODbL).
   <https://www.openstreetmap.org/copyright>

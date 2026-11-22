@@ -70,8 +70,8 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
               child: Text(
                 'Previsión y datos meteorológicos de AEMET, con favoritos, '
                 'previsión municipal por días y horas, observación de '
-                'estaciones y mapas de radar. Una app multiplataforma hecha '
-                'con Flutter.',
+                'estaciones, avisos oficiales filtrados por tus favoritos y '
+                'mapas de radar. Una app multiplataforma hecha con Flutter.',
                 style: tema.textTheme.bodyMedium?.copyWith(height: 1.5),
               ),
             ),
@@ -121,6 +121,18 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
                     'Sin cuentas, sin telemetría y sin backend propio. Los '
                     'favoritos y la clave de AEMET se guardan en el '
                     'dispositivo.',
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.warning_amber_outlined),
+                  title: const Text('Avisos de AEMET'),
+                  subtitle: const Text(
+                    'Plan Meteoalerta. Los avisos se filtran en el dispositivo '
+                    'y no sustituyen a los canales oficiales de emergencia.',
+                  ),
+                  onTap: () => _abrir(
+                    'https://www.aemet.es/es/eltiempo/prediccion/avisos',
                   ),
                 ),
                 const Divider(height: 1),

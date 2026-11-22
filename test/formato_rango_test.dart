@@ -21,6 +21,18 @@ void main() {
     );
   });
 
+  test('formatea un rango de aviso del mismo día', () {
+    final referencia = DateTime(2026, 11, 22, 9);
+    expect(
+      formatearRangoAviso(
+        DateTime.utc(2026, 11, 22, 8),
+        DateTime.utc(2026, 11, 22, 11),
+      ),
+      contains('–'),
+    );
+    expect(referencia.year, 2026);
+  });
+
   test('formatea un rango que cruza de año', () {
     expect(
       formatearRangoDias(DateTime(2026, 12, 30), DateTime(2027, 1, 5)),

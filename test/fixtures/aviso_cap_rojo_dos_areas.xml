@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>TEST-RED-1</identifier>
+  <sender>http://www.aemet.es</sender>
+  <sent>2026-11-22T08:00:00-00:00</sent>
+  <status>Actual</status>
+  <msgType>Alert</msgType>
+  <scope>Public</scope>
+  <info>
+    <language>es-ES</language>
+    <category>Met</category>
+    <event>Aviso de vientos de nivel rojo</event>
+    <severity>Extreme</severity>
+    <certainty>Likely</certainty>
+    <onset>2026-11-22T09:00:00+01:00</onset>
+    <expires>2026-11-22T18:00:00+01:00</expires>
+    <headline>Aviso de vientos de nivel rojo. Valle del Ebro</headline>
+    <description>Rachas muy fuertes.</description>
+    <instruction>No salga si no es necesario.</instruction>
+    <web>https://www.aemet.es/es/eltiempo/prediccion/avisos</web>
+    <parameter>
+      <valueName>AEMET-Meteoalerta nivel</valueName>
+      <value>rojo</value>
+    </parameter>
+    <parameter>
+      <valueName>AEMET-Meteoalerta fenomeno</valueName>
+      <value>VI;Vientos</value>
+    </parameter>
+    <parameter>
+      <valueName>AEMET-Meteoalerta probabilidad</valueName>
+      <value>70%-100%</value>
+    </parameter>
+    <area>
+      <areaDesc>Valle del Ebro</areaDesc>
+      <polygon>41.6,-1.0 41.7,-1.0 41.7,-0.8 41.6,-0.8 41.6,-1.0</polygon>
+      <geocode>
+        <valueName>AEMET-Meteoalerta zona</valueName>
+        <value>502501</value>
+      </geocode>
+    </area>
+    <area>
+      <areaDesc>Ribera del Ebro</areaDesc>
+      <polygon>41.8,-1.1 41.9,-1.1 41.9,-0.9 41.8,-0.9 41.8,-1.1</polygon>
+      <geocode>
+        <valueName>AEMET-Meteoalerta zona</valueName>
+        <value>502502</value>
+      </geocode>
+    </area>
+  </info>
+  <info>
+    <language>en-GB</language>
+    <category>Met</category>
+    <event>Extreme wind warning</event>
+    <severity>Extreme</severity>
+    <certainty>Likely</certainty>
+    <onset>2026-11-22T09:00:00+01:00</onset>
+    <expires>2026-11-22T18:00:00+01:00</expires>
+    <parameter>
+      <valueName>AEMET-Meteoalerta nivel</valueName>
+      <value>rojo</value>
+    </parameter>
+    <area>
+      <areaDesc>Ebro Valley</areaDesc>
+      <polygon>41.6,-1.0 41.7,-1.0 41.7,-0.8 41.6,-0.8 41.6,-1.0</polygon>
+      <geocode>
+        <valueName>AEMET-Meteoalerta zona</valueName>
+        <value>502501</value>
+      </geocode>
+    </area>
+  </info>
+</alert>

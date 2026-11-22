@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/widgets/estados.dart';
+import '../../avisos/ui/avisos_controller.dart';
 import 'acerca_de_pantalla.dart';
 import 'configuracion_controller.dart';
 
@@ -19,6 +20,7 @@ class _ConfiguracionPantallaState extends State<ConfiguracionPantalla> {
   late final TextEditingController _servidorToken;
   bool _oculta = true;
   bool _ocultaToken = true;
+  double? _radioAvisos;
 
   @override
   void initState() {
@@ -55,6 +57,8 @@ class _ConfiguracionPantallaState extends State<ConfiguracionPantalla> {
   @override
   Widget build(BuildContext context) {
     final config = context.watch<ConfiguracionController>();
+    final avisos = context.watch<AvisosController>();
+    final radioAvisos = _radioAvisos ?? avisos.radioKm;
     final tema = Theme.of(context);
 
     return ListView(
@@ -289,6 +293,77 @@ class _ConfiguracionPantallaState extends State<ConfiguracionPantalla> {
                   'El tema claro y oscuro siguen la paleta pine/ochre/moss de '
                   'los proyectos Tolocha, con tipografía Inter.',
                   style: tema.textTheme.bodySmall?.copyWith(
+                    color: tema.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.warning_amber_outlined,
+                      color: tema.colorScheme.primary,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Avisos de AEMET',
+                      style: tema.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Los avisos oficiales no necesitan clave. Un favorito '
+                  '«afectado» está dentro de la zona del aviso; «cerca» está '
+                  'fuera pero a menos del radio elegido.',
+                  style: tema.textTheme.bodySmall?.copyWith(
+                    color: tema.colorScheme.onSurfaceVariant,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const Icon(Icons.radar, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Radio de avisos cercanos',
+                        style: tema.textTheme.bodyMedium,
+                      ),
+                    ),
+                    Text(
+                      '${radioAvisos.round()} km',
+                      style: tema.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+                Slider(
+                  value: radioAvisos,
+                  min: 0,
+                  max: 50,
+                  divisions: 10,
+                  label: '${radioAvisos.round()} km',
+                  onChanged: (valor) => setState(() => _radioAvisos = valor),
+                  onChangeEnd: (valor) => avisos.cambiarRadio(valor),
+                ),
+                Text(
+                  '0 km muestra solo los avisos cuya zona contiene el '
+                  'favorito. El radio no cambia los avisos «afectados».',
+                  style: tema.textTheme.labelSmall?.copyWith(
                     color: tema.colorScheme.onSurfaceVariant,
                   ),
                 ),

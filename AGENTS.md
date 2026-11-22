@@ -39,7 +39,8 @@ Funcionalidad de referencia:
 | Lenguaje | Dart estricto con `flutter_lints`; `dart format` como formateador. |
 | Plataformas | Android, iOS, Linux, Windows y web (la web alimenta la imagen Docker). |
 | Estado | `provider` (suficiente para el alcance; sin gestores complejos). |
-| Red | `http`; clientes AEMET OpenData y XML público inyectables para tests. |
+| Red | `http`; clientes AEMET OpenData, XML público y feed CAP inyectables para tests. |
+| Avisos | Feed público Atom y XML CAP 1.2 de AEMET; `archive` para el `tar.gz` del estado completo; sin clave. |
 | Persistencia | `shared_preferences`: clave de AEMET, tema y favoritos. Catálogos locales de municipios y estaciones en `assets/data/`. |
 | Ubicación | `geolocator`, solo cuando el usuario pulsa «Cerca de mí»; sin ubicación en segundo plano. |
 | Mapas | `flutter_map` + `latlong2`; teselas de OpenStreetMap, radar global de RainViewer y composición de AEMET. |
@@ -88,6 +89,11 @@ decisión explícita del usuario y actualización de este documento.
 - **Mapas**: OpenStreetMap (ODbL), RainViewer (radar global, uso personal/educativo con
   atribución) y composición de radares de AEMET. Atribución visible en el mapa y en
   Acerca de.
+- **Avisos oficiales**: feed público Atom de AEMET y XML CAP 1.2, sin clave. La app
+  descarga el estado completo en `tar.gz`, filtra en el dispositivo por los polígonos de
+  las zonas y la proximidad a los favoritos, y muestra el nivel, la vigencia y la
+  instrucción. La web usa la ruta pública `/aemet-avisos` del proxy; los favoritos no
+  salen del dispositivo.
 - **Servidor central (opcional)**: la clave de AEMET puede vivir en un VPS propio y
   el dispositivo solo guardar la URL y un token familiar. La URL por defecto es
   `https://meteo.jlizquierdo.com`; la web usa el mismo origen. Las compilaciones
@@ -260,15 +266,18 @@ decisión explícita del usuario y actualización de este documento.
     proxy de solo lectura, sin logs de clave ni query strings y sin exponer
     `AEMET_API_KEY` a los dispositivos. El token es extractable de los binarios: no se
     publican APK fuera del círculo privado.
+13. Los avisos oficiales se obtienen del feed público CAP de AEMET y de sus XML, sin
+    clave, y se filtran en el dispositivo; el proxy web solo expone `/aemet-avisos`
+    público. La app no sustituye a los canales oficiales de emergencia.
 
 ## 12. Estado y siguientes pasos
 
 Capacidades entregadas: esqueleto multiplataforma, tema y shell Tolocha, favoritos,
 catálogos locales de municipios y estaciones, previsión diaria y horaria, observación y
-climatología de estaciones, mapas de radar (RainViewer y AEMET), búsqueda por provincia,
-comunidad y cercanía, ajustes, modo servidor central de clave AEMET, CI/CD y publicación.
+climatología de estaciones, mapas de radar (RainViewer y AEMET), avisos oficiales CAP
+filtrados por favoritos, búsqueda por provincia, comunidad y cercanía, ajustes, modo
+servidor central de clave AEMET, CI/CD y publicación.
 
-Siguientes pasos posibles (cada uno como change nuevo): avisos meteorológicos CAP,
-predicción de playas y montaña, satélite y rayos embebidos, mapas offline, notificaciones
-de avisos, widgets de Android/iOS, firma y publicación en App Store/Play Store, y
-exportación de datos.
+Siguientes pasos posibles (cada uno como change nuevo): predicción de playas y montaña,
+satélite y rayos embebidos, mapas offline, notificaciones de avisos, widgets de
+Android/iOS, firma y publicación en App Store/Play Store, y exportación de datos.

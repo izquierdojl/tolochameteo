@@ -12,6 +12,7 @@ meteo.jlizquierdo.com
       /aemet-sh/        → proxy
       /aemet-xml/       → proxy
       /aemet-eltiempo/  → proxy
+      /aemet-avisos/    → proxy (feed CAP público, sin clave)
 ```
 
 La clave de AEMET vive solo en el `.env` del VPS. Las compilaciones nativas privadas
@@ -152,6 +153,9 @@ de `ProxyPass /` y que `mod_proxy` y `mod_headers` estén activos.
 ```bash
 # XML público (sin token)
 curl -sS https://meteo.jlizquierdo.com/aemet-xml/municipios/localidad_28079.xml | head -c 80
+
+# Avisos CAP públicos (sin token)
+curl -sS https://meteo.jlizquierdo.com/aemet-avisos/rss/CAP_AFAE_ATOM.xml | head -c 80
 
 # Sin token debe devolver 401
 curl -sS -o /dev/null -w "%{http_code}\n" \

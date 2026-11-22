@@ -3,10 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../../../core/models/favorito.dart';
 import '../../../core/widgets/estados.dart';
+import '../../avisos/ui/avisos_controller.dart';
 import '../../configuracion/ui/configuracion_controller.dart';
 import '../../favoritos/ui/favoritos_controller.dart';
 import 'inicio_controller.dart';
 import 'widgets/rejilla_tarjetas_inicio.dart';
+import 'widgets/resumen_avisos_inicio.dart';
 import 'widgets/tarjeta_estacion_inicio.dart';
 import 'widgets/tarjeta_municipio_inicio.dart';
 
@@ -17,12 +19,14 @@ class InicioPantalla extends StatefulWidget {
     required this.alVerEstacion,
     required this.alExplorar,
     required this.alAjustes,
+    required this.alAvisos,
   });
 
   final void Function(Favorito favorito) alVerMunicipio;
   final void Function(Favorito favorito) alVerEstacion;
   final void Function(TipoFavorito tipo) alExplorar;
   final VoidCallback alAjustes;
+  final VoidCallback alAvisos;
 
   @override
   State<InicioPantalla> createState() => _InicioPantallaState();
@@ -43,9 +47,19 @@ class _InicioPantallaState extends State<InicioPantalla> {
     final inicio = context.watch<InicioController>();
     final favoritos = context.watch<FavoritosController>();
     final config = context.watch<ConfiguracionController>();
+    final avisos = context.watch<AvisosController>();
     final tema = Theme.of(context);
     final hayFavoritos =
         favoritos.municipios.isNotEmpty || favoritos.estaciones.isNotEmpty;
+    final avisosVisibles = avisos.activos.isNotEmpty
+        ? avisos.activos
+        : avisos.proximos;
+    final nivelAviso = avisos.nivelMaximo;
+    final favoritosAfectados = avisosVisibles
+        .expand((aviso) => aviso.favoritos)
+        .map((afectado) => afectado.favorito.clave)
+        .toSet()
+        .length;
 
     return RefreshIndicator(
       onRefresh: inicio.recargar,
@@ -82,6 +96,16 @@ class _InicioPantallaState extends State<InicioPantalla> {
             ],
           ),
           const SizedBox(height: 12),
+          if (avisosVisibles.isNotEmpty && nivelAviso != null) ...[
+            ResumenAvisosInicio(
+              total: avisosVisibles.length,
+              nivel: nivelAviso,
+              favoritos: favoritosAfectados,
+              esProximo: avisos.activos.isEmpty,
+              alAbrir: widget.alAvisos,
+            ),
+            const SizedBox(height: 12),
+          ],
           if (!hayFavoritos)
             EstadoVacio(
               icono: Icons.wb_sunny_outlined,
