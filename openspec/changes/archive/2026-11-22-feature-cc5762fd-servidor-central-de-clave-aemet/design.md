@@ -50,8 +50,12 @@ Web (mismo origen) ────────────────────�
 - La web con `AEMET_API_BASE` relativo activa el modo servidor por defecto y pide el
   token; la URL puede quedar vacía (mismo origen).
 - La compilación usa `https://meteo.jlizquierdo.com` como `AEMET_SERVER_URL` por
-  defecto; se puede sobrescribir con `--dart-define` o en Ajustes. El token nunca se
-  incrusta en el binario.
+  defecto; se puede sobrescribir con `--dart-define` o en Ajustes.
+- `PROXY_TOKEN` se inyecta en las compilaciones nativas con
+  `--dart-define=PROXY_TOKEN=...` desde el GitHub Secret. No se commitea. La imagen web
+  pública no lo lleva y pide el token una vez por navegador.
+- La app exige HTTPS para el servidor salvo `localhost`/`127.0.0.1`; Apache redirige
+  HTTP a HTTPS y añade HSTS.
 - La UI de Ajustes oculta la clave local cuando el modo servidor está activo y ofrece
   Guardar/Probar/Desactivar.
 

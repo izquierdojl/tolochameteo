@@ -1,38 +1,44 @@
-name: Versionado
+name: Preparar release
 
 on:
-  push:
-    branches: [dev]
   workflow_dispatch:
 
 permissions:
   contents: write
   actions: read
-  packages: write
 
 concurrency:
-  group: versionado-dev
+  group: preparar-release-dev
   cancel-in-progress: false
 
 jobs:
   comprobar:
-    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release)') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
       actions: read
     steps:
+      - name: Comprobar rama
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF}" != "refs/heads/dev" ]; then
+            echo "Este workflow solo se ejecuta sobre dev." >&2
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
         with:
+          ref: dev
           fetch-depth: 0
 
-      - name: CI del commit fusionado en dev
+      - name: CI del commit de dev
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          SHA="${{ github.sha }}"
-          API="repos/${{ github.repository }}/actions/workflows/ci.yml/runs"
+          set -euo pipefail
+          SHA="${GITHUB_SHA}"
+          API="repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs"
           INTENTO=0
           TOTAL=0
           while [ "$INTENTO" -lt 40 ]; do
@@ -44,7 +50,7 @@ jobs:
             sleep 15
           done
           if [ "$TOTAL" -eq 0 ]; then
-            echo "La CI de $SHA no ha arrancado: no se versiona ni se publica." >&2
+            echo "La CI de $SHA no ha arrancado: no se prepara la versión." >&2
             exit 1
           fi
           INTENTO=0
@@ -59,20 +65,20 @@ jobs:
           VERDE="$(gh api "$API?head_sha=$SHA&per_page=50" --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')"
           ROJOS="$(gh api "$API?head_sha=$SHA&per_page=50" --jq '[.workflow_runs[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "startup_failure" or .conclusion == "action_required")] | length')"
           if [ "$VERDE" -eq 0 ] || [ "$ROJOS" -ne 0 ]; then
-            echo "La CI de $SHA no está en verde: no se versiona ni se publica." >&2
+            echo "La CI de $SHA no está en verde: no se prepara la versión." >&2
             exit 1
           fi
 
   bump:
     needs: comprobar
-    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release)') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      bump: ${{ steps.bump.outputs.bump }}
+    timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: dev
           fetch-depth: 0
 
       - uses: actions/setup-node@v4
@@ -82,18 +88,34 @@ jobs:
       - name: Determinar tipo de bump
         id: bump
         run: |
-          ULTIMO_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+          set -euo pipefail
+          git fetch --tags --prune origin
+          git fetch origin main
+
+          if [ "$(git rev-list --count HEAD..origin/main)" -gt 0 ]; then
+            echo "dev no contiene todos los commits de main. Sincroniza main en dev antes de preparar otra release." >&2
+            exit 1
+          fi
+
+          ULTIMO_TAG="$(git describe --tags --abbrev=0 2>/dev/null || echo "")"
+          if [ -n "$ULTIMO_TAG" ] && ! git merge-base --is-ancestor "$ULTIMO_TAG" HEAD; then
+            echo "El último tag $ULTIMO_TAG no es ancestro de dev. Sincroniza main en dev antes de preparar otra release." >&2
+            exit 1
+          fi
+
           if [ -z "$ULTIMO_TAG" ]; then
             RANGO="HEAD"
           else
             RANGO="${ULTIMO_TAG}..HEAD"
           fi
-          COMMITS=$(git log --pretty=%s "$RANGO")
-          if [ -n "$ULTIMO_TAG" ] && [ -z "$COMMITS" ]; then
-            echo "Sin cambios desde $ULTIMO_TAG; no se versiona"
+
+          COMMITS="$(git log --no-merges --pretty=%s "$RANGO" | grep -vE '^chore\(release\):|^chore: sincroniza main en dev$' || true)"
+          if [ -z "$COMMITS" ]; then
+            echo "Sin cambios relevantes desde ${ULTIMO_TAG:-el inicio}; no se prepara versión."
             echo "bump=" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+
           echo "Commits analizados:"
           echo "$COMMITS"
           BUMP=patch
@@ -110,17 +132,8 @@ jobs:
 
       - name: Aplicar versión
         if: steps.bump.outputs.bump != ''
-        run: node scripts/bump.js "${{ steps.bump.outputs.bump }}"
+        run: node scripts/bump.js "${{ steps.bump.outputs.bump }}" --no-tag
 
-      - name: Publicar commit y tag
+      - name: Publicar commit en dev
         if: steps.bump.outputs.bump != ''
-        run: git push origin HEAD:dev --follow-tags
-
-  publicar:
-    needs: bump
-    if: ${{ needs.bump.outputs.bump != '' }}
-    permissions:
-      contents: write
-      packages: write
-    uses: ./.github/workflows/release.yml
-    secrets: inherit
+        run: git push origin HEAD:dev

@@ -1,11 +1,39 @@
+# TolochaMeteo — web + proxy privado de AEMET para el VPS.
+#
+# Estructura:
+#   Internet → Apache (HTTPS) → 127.0.0.1:8080 (web) / 127.0.0.1:8081 (proxy)
+#
+# 1. cp .env.example .env
+# 2. Edita .env con AEMET_API_KEY y PROXY_TOKEN.
+# 3. docker compose pull && docker compose up -d
+# 4. Configura Apache con deploy/apache-meteo.conf y pon HTTPS.
+#
+# Guía completa: deploy/VPS.md
+name: tolochameteo
+
 services:
+  # App web estática (Flutter compilado + nginx).
   web:
     image: ghcr.io/izquierdojl/tolochameteo:latest
     container_name: tolochameteo-web
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:80"
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
+  # Proxy de solo lectura hacia AEMET. Solo este servicio necesita la clave
+  # de AEMET y el token familiar.
   proxy:
     image: ghcr.io/izquierdojl/tolochameteo-proxy:latest
     container_name: tolochameteo-proxy
@@ -14,3 +42,15 @@ services:
       - .env
     ports:
       - "127.0.0.1:8081:8081"
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

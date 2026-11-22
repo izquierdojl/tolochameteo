@@ -78,6 +78,10 @@ decisión explícita del usuario y actualización de este documento.
   la UI.
 - **Observación y climatología**: AEMET OpenData; requieren la clave gratuita. Sin clave
   se explica cómo obtenerla y qué se puede hacer sin ella.
+- **Resumen diario provisional**: se obtiene del endpoint público de la web de AEMET
+  (`/es/api-eltiempo/udat/tablas-graficas/diario/...`), sin clave. La app lo muestra
+  separado y etiquetado como provisional; no sustituye a la climatología validada y en
+  web se sirve por la ruta `/aemet-eltiempo` del proxy.
 - **Catálogos locales**: municipios del INE/IGN (dataset `spanish-cities-info`, con
   coordenadas) y estaciones del inventario de AEMET (instantánea versionada). Permiten
   buscar por nombre, provincia, comunidad y cercanía sin depender de la API.
@@ -86,9 +90,12 @@ decisión explícita del usuario y actualización de este documento.
   Acerca de.
 - **Servidor central (opcional)**: la clave de AEMET puede vivir en un VPS propio y
   el dispositivo solo guardar la URL y un token familiar. La URL por defecto es
-  `https://meteo.jlizquierdo.com`; la web usa el mismo origen. El proxy es de solo
-  lectura, exige el token en `/aemet-api` y `/aemet-sh`, no registra la clave ni las
-  query strings y limita las peticiones. Sin servidor, la clave local sigue disponible.
+  `https://meteo.jlizquierdo.com`; la web usa el mismo origen. Las compilaciones
+  nativas privadas inyectan el token desde el GitHub Secret `PROXY_TOKEN` con
+  `--dart-define`; la web pública lo pide una vez. El proxy es de solo lectura, exige
+  el token en `/aemet-api` y `/aemet-sh`, no registra la clave ni las query strings y
+  limita las peticiones. El token es extractable del APK: distribución privada, no
+  publicar binarios. Todo el tráfico público va por HTTPS.
 - **Privacidad**: no hay cuentas ni telemetría. La clave de AEMET (local o en el
   servidor), los favoritos y la ubicación no se envían a terceros. La ubicación se pide
   solo al pulsar «Cerca de mí» y no se guarda.
@@ -149,15 +156,16 @@ decisión explícita del usuario y actualización de este documento.
 
 ## 8. Versionado y releases
 
-- Formato semver `X.Y.Z` (+ número de build `+N` en `pubspec.yaml`). **Automático con
-  cada PR fusionado en `dev`**:
+- Formato semver `X.Y.Z` (+ número de build `+N` en `pubspec.yaml`). La versión se
+  prepara **a mano desde `dev`** con `prepare-release.yml` (`workflow_dispatch`):
+  espera la CI verde, analiza los commits desde el último tag y ejecuta
+  `node scripts/bump.js <bump> --no-tag` (sincroniza `pubspec.yaml` + `package.json` y
+  crea el commit `chore(release): vX.Y.Z`), que se empuja a `dev` **sin tag**.
   - `feat` o tipo `feature` → **minor**; `fix`/`bug` → **patch**;
     `BREAKING CHANGE`/`!` → **major**.
   - `infra`/`docs`/`refactor`/`test`/`chore` → **patch** salvo `BREAKING`.
-- Flujo: merge a `dev` → `version.yml` espera la CI verde del commit → analiza commits
-  desde el último tag → `node scripts/bump.js <bump>` (sincroniza `pubspec.yaml` +
-  `package.json`, commit `chore(release): vX.Y.Z`, tag `vX.Y.Z`) → `release.yml`
-  construye y publica:
+- Al fusionar `dev → main`, `release.yml` lee la versión, crea el tag `vX.Y.Z` sobre el
+  commit de `main` (o reutiliza el existente si ya está en ese mismo commit) y publica:
   - **APK** Android (firmado si están los secretos; si no, APK de comprobación).
   - **iOS** sin firmar (`flutter build ios --release --no-codesign`).
   - **Linux** `tar.gz` y **Windows** `zip`.
@@ -165,12 +173,17 @@ decisión explícita del usuario y actualización de este documento.
     `vX.Y.Z` y el SHA del commit.
   - **Imagen del proxy** en `ghcr.io/izquierdojl/tolochameteo-proxy` con las mismas
     etiquetas.
+  - Después sincroniza `main` en `dev` con un merge; si hay conflicto, el job falla y se
+    resuelve a mano antes de preparar otra release.
 - Los assets usan nombres estables para permitir enlaces de descarga directa:
   `https://github.com/izquierdojl/tolochameteo/releases/latest/download/tolochameteo.apk`,
-  `tolochameteo-linux-x86_64.tar.gz`, `tolochameteo-windows-x64.zip` y
-  `tolochameteo-ios-unsigned.zip`.
-- `main` es la rama de producción y se actualiza con un PR `dev → main` cuando se quiera
-  congelar una versión; los releases salen de `dev` según lo acordado.
+  `tolochameteo-ios-unsigned.zip`, `tolochameteo-linux-x86_64.tar.gz`,
+  `tolochameteo-amd64.deb`, `tolochameteo-x86_64.rpm`,
+  `tolochameteo-x86_64.flatpak`, `tolochameteo-windows-x64.zip` y
+  `tolochameteo-windows-x64.msi`.
+- `main` es la rama de producción; `dev` es integración y destino de los PR. Los scripts
+  manuales `npm run release:major|minor|patch` siguen disponibles para emergencias y
+  crean commit + tag.
 - Los skills de OpenSpec se regeneran con `openspec update`: **las reglas de release y la
   configuración personalizada viven aquí y en `openspec/config.yaml`**, y se re-aplican
   si un update las altera. `scripts/check_openspec_config.sh` falla en CI si se pierde la
@@ -180,12 +193,17 @@ decisión explícita del usuario y actualización de este documento.
 
 - `ci.yml`: `check_changes.sh` + `check_openspec_config.sh` + `dart format` +
   `flutter analyze` + `flutter test` + commitlint en PRs, y builds de comprobación
-  (APK, web y Linux). Corre en PRs a `dev`/`main` y en push a `dev` (no en push a `main`).
-- `version.yml` (push a `dev`) → comprueba que la CI de la punta de `dev` está en verde →
-  bump + tag + llama a `release.yml`. Sin CI verde no hay tag ni release.
-- `release.yml`: jobs Android, iOS (macOS, sin firma), Linux, Windows, Docker (web) y
-  publicador de GitHub Releases. Los binarios de escritorio se empaquetan con nombres
-  estables y checksums SHA-256.
+  (APK, web y Linux). Corre en PRs a `dev`/`main` y en push a `dev`; en PRs a `main` solo
+  se ejecuta la calidad, sin builds.
+- `prepare-release.yml` (manual, sobre `dev`) → comprueba que la CI de la punta de `dev`
+  está en verde → analiza commits desde el último tag → bump + commit sin tag + push a
+  `dev`. No publica.
+- `release.yml` (push a `main` y manual) → prepara el tag `vX.Y.Z` en `main`, construye y
+  publica los artefactos, y sincroniza `main` en `dev`. Sin tag no hay release.
+- `release.yml`: jobs Android, iOS (macOS, sin firma), Linux (`tar.gz`, `.deb`, `.rpm`),
+  Windows (`zip`, `.msi`), Flatpak (GNOME 48), Docker (web) y publicador de GitHub
+  Releases. Los binarios de escritorio se empaquetan con nombres estables y checksums
+  SHA-256.
 - **Docker**: `Dockerfile` multi-stage (Flutter web + nginx) e imagen del proxy. Se
   publican en GitHub Container Registry. Ejemplo de instalación:
   `docker run --rm -p 8080:80 ghcr.io/izquierdojl/tolochameteo:latest`.
@@ -237,9 +255,11 @@ decisión explícita del usuario y actualización de este documento.
     un extra.
 11. El release de iOS queda sin firmar hasta que el usuario decida usar una cuenta Apple;
     no se promete instalación directa sin firma.
-12. El modo servidor central es opcional y privado: HTTPS, token familiar largo, proxy
-    de solo lectura, sin logs de clave ni query strings y sin exponer `AEMET_API_KEY` a
-    los dispositivos.
+12. El modo servidor central es opcional y privado: HTTPS obligatorio (salvo localhost),
+    HSTS, token familiar largo inyectado desde GitHub Secrets en compilaciones nativas,
+    proxy de solo lectura, sin logs de clave ni query strings y sin exponer
+    `AEMET_API_KEY` a los dispositivos. El token es extractable de los binarios: no se
+    publican APK fuera del círculo privado.
 
 ## 12. Estado y siguientes pasos
 

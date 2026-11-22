@@ -35,12 +35,25 @@ gráfico de temperatura y precipitación.
 ### Requirement: Climatología diaria de los últimos días
 
 La app SHALL mostrar hasta siete días de valores climatológicos diarios validados:
-temperatura media, mínima y máxima, precipitación, viento medio y racha.
+temperatura media, mínima y máxima, precipitación, viento medio y racha, junto con el
+periodo que cubren.
 
 #### Scenario: Datos con retraso
 
 - **WHEN** la climatología llega con varios días de retraso
-- **THEN** la app muestra los últimos días disponibles y avisa del retraso
+- **THEN** la app muestra los últimos días disponibles, indica el periodo cubierto y
+  avisa de que AEMET publica estos datos validados con unos cuatro días de retraso
+
+#### Scenario: Retraso superior al habitual
+
+- **WHEN** el último día disponible es anterior a ayer
+- **THEN** la app indica que los días más recientes todavía no están validados y que no
+  se trata de un error de la app
+
+#### Scenario: Climatología al día
+
+- **WHEN** el último día disponible es ayer o hoy
+- **THEN** la app muestra el periodo cubierto sin el aviso de retraso
 
 ### Requirement: Clave de AEMET necesaria
 
@@ -68,3 +81,45 @@ Inicio o desde el selector de Estaciones.
 
 - **WHEN** el usuario pulsa una estación favorita en Inicio
 - **THEN** se abre la pantalla de Estaciones con esa estación seleccionada
+
+### Requirement: Resumen diario provisional de los días recientes
+
+La app SHALL mostrar, cuando AEMET lo publique, un bloque separado con el resumen diario
+provisional de los días posteriores al último día validado, con temperatura media,
+mínima y máxima, precipitación, viento máximo y racha. El bloque SHALL ir antes de la
+climatología validada y SHALL etiquetarse como provisional.
+
+#### Scenario: Días provisionales disponibles
+
+- **WHEN** AEMET devuelve días provisionales posteriores al último día validado
+- **THEN** la app muestra «Días recientes» antes de la climatología validada, con la
+  etiqueta «Provisional», el periodo, la hora de actualización y los valores de esos
+  días, sin repetir los días ya validados
+
+#### Scenario: Sin días nuevos
+
+- **WHEN** el resumen provisional no aporta días posteriores al último día validado
+- **THEN** el bloque no se muestra y la tabla de climatología validada sigue visible con
+  su aviso de retraso
+
+#### Scenario: Fallo del resumen provisional
+
+- **WHEN** la consulta del resumen provisional falla o el XML no es válido
+- **THEN** la app mantiene la observación y la climatología validadas y no muestra un
+  error bloqueante
+
+#### Scenario: Sin climatología validada
+
+- **WHEN** no hay climatología validada pero sí resumen provisional
+- **THEN** la app muestra el bloque provisional con los días disponibles
+
+#### Scenario: Campos no disponibles
+
+- **WHEN** el resumen provisional no trae humedad, presión o viento medio
+- **THEN** el bloque muestra solo las columnas disponibles y no inventa valores
+
+#### Scenario: Carácter provisional
+
+- **WHEN** se muestran datos del resumen reciente
+- **THEN** la app indica que son provisionales, que AEMET los somete solo a control de
+  calidad en tiempo real y que pueden variar respecto a los datos validados

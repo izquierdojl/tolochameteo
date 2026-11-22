@@ -1,20 +1,74 @@
 name: Release
 
 on:
-  workflow_call:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
 jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Comprobar rama
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "Este workflow solo se ejecuta sobre main." >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Preparar tag de la versión
+        id: version
+        run: |
+          set -euo pipefail
+          git fetch --tags --prune origin
+          VERSION="$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' pubspec.yaml | head -1)"
+          if [ -z "$VERSION" ]; then
+            echo "No se pudo leer la versión de pubspec.yaml." >&2
+            exit 1
+          fi
+          TAG="v$VERSION"
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            if [ "$(git rev-parse "$TAG^{commit}")" != "$(git rev-parse HEAD)" ]; then
+              echo "La versión $VERSION ya está etiquetada en otro commit de main. Prepara una nueva release en dev." >&2
+              exit 1
+            fi
+            echo "El tag $TAG ya existe en HEAD; se reutiliza."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "$TAG"
+            git push origin "$TAG"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
   android:
+    needs: preparar
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ needs.preparar.outputs.tag }}
 
       - uses: subosito/flutter-action@v2
         with:
@@ -47,7 +101,9 @@ jobs:
           fi
 
       - name: APK
-        run: flutter build apk --release
+        env:
+          PROXY_TOKEN: ${{ secrets.PROXY_TOKEN }}
+        run: flutter build apk --release --dart-define=PROXY_TOKEN="$PROXY_TOKEN"
 
       - name: Preparar APK
         run: |
@@ -64,13 +120,14 @@ jobs:
           retention-days: 3
 
   ios:
+    needs: preparar
     runs-on: macos-latest
     timeout-minutes: 40
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ needs.preparar.outputs.tag }}
 
       - uses: subosito/flutter-action@v2
         with:
@@ -82,7 +139,9 @@ jobs:
         run: flutter pub get
 
       - name: Build iOS sin firmar
-        run: flutter build ios --release --no-codesign
+        env:
+          PROXY_TOKEN: ${{ secrets.PROXY_TOKEN }}
+        run: flutter build ios --release --no-codesign --dart-define=PROXY_TOKEN="$PROXY_TOKEN"
 
       - name: Empaquetar iOS
         run: |
@@ -101,12 +160,13 @@ jobs:
           retention-days: 3
 
   linux:
+    needs: preparar
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ needs.preparar.outputs.tag }}
 
       - uses: subosito/flutter-action@v2
         with:
@@ -117,21 +177,44 @@ jobs:
       - name: Dependencias del sistema
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libgeoclue-2-dev
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libgeoclue-2-dev rpm
 
       - name: Dependencias Dart
         run: flutter pub get
 
       - name: Build Linux
-        run: flutter build linux --release
+        env:
+          PROXY_TOKEN: ${{ secrets.PROXY_TOKEN }}
+        run: flutter build linux --release --dart-define=PROXY_TOKEN="$PROXY_TOKEN"
 
       - name: Empaquetar Linux
         run: |
+          set -euo pipefail
+          VERSION="$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' pubspec.yaml | head -1)"
           mkdir -p release/tolochameteo
           cp -r build/linux/x64/release/bundle/. release/tolochameteo/
           tar -czf release/tolochameteo-linux-x86_64.tar.gz -C release tolochameteo
+
+          PKGROOT="$PWD/pkgroot"
+          rm -rf "$PKGROOT"
+          mkdir -p "$PKGROOT/DEBIAN" "$PKGROOT/opt/tolochameteo" "$PKGROOT/usr/bin" "$PKGROOT/usr/share/applications" "$PKGROOT/usr/share/icons/hicolor/1024x1024/apps"
+          cp -r build/linux/x64/release/bundle/. "$PKGROOT/opt/tolochameteo/"
+          ln -s /opt/tolochameteo/tolochameteo "$PKGROOT/usr/bin/tolochameteo"
+          install -Dm644 packaging/linux/tolochameteo.desktop "$PKGROOT/usr/share/applications/tolochameteo.desktop"
+          install -Dm644 packaging/linux/tolochameteo.png "$PKGROOT/usr/share/icons/hicolor/1024x1024/apps/tolochameteo.png"
+          sed "s/@VERSION@/$VERSION/" packaging/linux/control > "$PKGROOT/DEBIAN/control"
+          dpkg-deb --root-owner-group --build "$PKGROOT" release/tolochameteo-amd64.deb
+
+          mkdir -p rpmbuild
+          sed "s/@VERSION@/$VERSION/" packaging/linux/tolochameteo.spec > rpmbuild/tolochameteo.spec
+          rpmbuild -bb --define "_topdir $PWD/rpmbuild" --define "_sourcedir $PWD" rpmbuild/tolochameteo.spec
+          RPM="$(find rpmbuild/RPMS -type f -name 'tolochameteo-*.rpm' | head -1)"
+          cp "$RPM" release/tolochameteo-x86_64.rpm
+
           cd release
           sha256sum tolochameteo-linux-x86_64.tar.gz > tolochameteo-linux-x86_64.tar.gz.sha256
+          sha256sum tolochameteo-amd64.deb > tolochameteo-amd64.deb.sha256
+          sha256sum tolochameteo-x86_64.rpm > tolochameteo-x86_64.rpm.sha256
 
       - uses: actions/upload-artifact@v4
         with:
@@ -139,15 +222,26 @@ jobs:
           path: |
             release/tolochameteo-linux-x86_64.tar.gz
             release/tolochameteo-linux-x86_64.tar.gz.sha256
+            release/tolochameteo-amd64.deb
+            release/tolochameteo-amd64.deb.sha256
+            release/tolochameteo-x86_64.rpm
+            release/tolochameteo-x86_64.rpm.sha256
+          retention-days: 3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-bundle
+          path: build/linux/x64/release/bundle
           retention-days: 3
 
   windows:
+    needs: preparar
     runs-on: windows-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ needs.preparar.outputs.tag }}
 
       - uses: subosito/flutter-action@v2
         with:
@@ -159,7 +253,9 @@ jobs:
         run: flutter pub get
 
       - name: Build Windows
-        run: flutter build windows --release
+        env:
+          PROXY_TOKEN: ${{ secrets.PROXY_TOKEN }}
+        run: flutter build windows --release --dart-define=PROXY_TOKEN="$env:PROXY_TOKEN"
 
       - name: Empaquetar Windows
         shell: pwsh
@@ -168,15 +264,87 @@ jobs:
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath release/tolochameteo-windows-x64.zip
           (Get-FileHash release/tolochameteo-windows-x64.zip -Algorithm SHA256).Hash.ToLower() + "  tolochameteo-windows-x64.zip" | Set-Content release/tolochameteo-windows-x64.zip.sha256
 
+      - name: Empaquetar MSI
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+)' | Select-Object -First 1).Matches.Groups[1].Value
+          $source = (Resolve-Path 'build/windows/x64/runner/Release').Path
+          $icon = (Resolve-Path 'windows/runner/resources/app_icon.ico').Path
+          dotnet tool install --tool-path packaging/windows/wix wix --version 4.*
+          $wix = (Resolve-Path 'packaging/windows/wix/wix.exe').Path
+          $argumentos = @(
+            'build',
+            '-arch', 'x64',
+            '-d', "Version=$version",
+            '-d', "SourceDir=$source",
+            '-d', "IconPath=$icon",
+            '-o', 'release/tolochameteo-windows-x64.msi',
+            'packaging/windows/tolochameteo.wxs'
+          )
+          & $wix @argumentos
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          (Get-FileHash release/tolochameteo-windows-x64.msi -Algorithm SHA256).Hash.ToLower() + "  tolochameteo-windows-x64.msi" | Set-Content release/tolochameteo-windows-x64.msi.sha256
+
       - uses: actions/upload-artifact@v4
         with:
           name: windows
           path: |
             release/tolochameteo-windows-x64.zip
             release/tolochameteo-windows-x64.zip.sha256
+            release/tolochameteo-windows-x64.msi
+            release/tolochameteo-windows-x64.msi.sha256
+          retention-days: 3
+
+  flatpak:
+    needs: [preparar, linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.preparar.outputs.tag }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-bundle
+          path: packaging/flatpak/bundle
+
+      - name: Dependencias del sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+
+      - name: Preparar Flatpak
+        run: |
+          set -euo pipefail
+          if [ -d packaging/flatpak/bundle/bundle ]; then
+            shopt -s dotglob
+            mv packaging/flatpak/bundle/bundle/* packaging/flatpak/bundle/
+            rmdir packaging/flatpak/bundle/bundle
+          fi
+          cp packaging/linux/tolochameteo.png packaging/flatpak/tolochameteo.png
+          flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y flathub org.gnome.Platform//48 org.gnome.Sdk//48
+
+      - name: Construir Flatpak
+        run: |
+          set -euo pipefail
+          flatpak-builder --user --force-clean --repo=packaging/flatpak/repo packaging/flatpak/build packaging/flatpak/com.izquierdojl.tolochameteo.json
+          mkdir -p release
+          flatpak build-bundle packaging/flatpak/repo release/tolochameteo-x86_64.flatpak com.izquierdojl.tolochameteo
+          cd release
+          sha256sum tolochameteo-x86_64.flatpak > tolochameteo-x86_64.flatpak.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak
+          path: |
+            release/tolochameteo-x86_64.flatpak
+            release/tolochameteo-x86_64.flatpak.sha256
           retention-days: 3
 
   docker:
+    needs: preparar
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -185,7 +353,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ needs.preparar.outputs.tag }}
 
       - name: Versión del proyecto
         id: version
@@ -221,6 +389,7 @@ jobs:
           cache-to: type=gha,mode=max
 
   proxy:
+    needs: preparar
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -229,7 +398,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ needs.preparar.outputs.tag }}
 
       - name: Versión del proyecto
         id: version
@@ -265,8 +434,8 @@ jobs:
           cache-to: type=gha,mode=max
 
   publicar:
-    needs: [android, linux, windows, ios]
-    if: always()
+    needs: [preparar, android, linux, windows, ios, flatpak]
+    if: always() && needs.preparar.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -274,7 +443,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ needs.preparar.outputs.tag }}
 
       - uses: actions/download-artifact@v4
         with:
@@ -294,6 +463,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: windows
+          path: artefactos
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: flatpak
           path: artefactos
 
       - name: Versión del proyecto
@@ -326,3 +500,30 @@ jobs:
           else
             gh release create "$TAG" release/* --generate-notes --title "TolochaMeteo $TAG"
           fi
+
+  sincronizar:
+    needs: preparar
+    if: always() && needs.preparar.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: Sincronizar main en dev
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main dev
+          git checkout -B dev origin/dev
+          if git merge-base --is-ancestor origin/main HEAD; then
+            echo "dev ya contiene main."
+            exit 0
+          fi
+          git merge --no-ff origin/main -m "chore: sincroniza main en dev"
+          git push origin dev

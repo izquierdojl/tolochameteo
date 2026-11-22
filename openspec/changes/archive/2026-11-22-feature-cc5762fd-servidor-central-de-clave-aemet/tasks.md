@@ -17,6 +17,8 @@
 - [x] 2.5 Previsión/estaciones con servidor y fallback XML
 - [x] 2.6 Tests de cliente y configuración
 - [x] 2.7 URL por defecto `https://meteo.jlizquierdo.com` en nativo y mismo origen en web
+- [x] 2.8 Token inyectado desde el GitHub Secret en compilaciones nativas
+- [x] 2.9 Validación HTTPS del servidor (salvo localhost) y HSTS en Apache
 
 ## 3. Despliegue
 
@@ -24,10 +26,11 @@
 - [x] 3.2 `deploy/apache-meteo.conf` con rutas `/aemet-*` antes de `/`
 - [x] 3.3 `deploy/VPS.md` con DNS, TLS, pruebas y rotación
 - [x] 3.4 `.env.example` y publicación de la imagen del proxy en release
+- [x] 3.5 `docker-compose.proxy.yml` para usar el subdominio solo como proxy, sin web
 
 ## 4. Verificación
 
 - [x] 4.1 `flutter analyze` y `flutter test` en verde
 - [x] 4.2 Build Linux/web y proxy Docker correctos
 - [x] 4.3 Documentación de la configuración en app y servidor
-- [ ] 4.4 Despliegue real en `meteo.jlizquierdo.com` (lo ejecuta el usuario en su VPS)
+- [x] 4.4 Despliegue real en `meteo.jlizquierdo.com` y verificación de previsión/estación

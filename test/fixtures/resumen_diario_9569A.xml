@@ -1,0 +1,90 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<root>
+  <elaborado utc="2026-11-21T23:09:17" local="2026-11-22T00:09:17"/>
+  <estacion id_s="08166" id_c="9569A" nombre="Calanda" ccaa="arn">
+    <periodo utc="" local="2026-11-14T00:00:00">
+      <tmax hora_local="2026-11-14T14:30:00" orden="222">20.4</tmax>
+      <tmin hora_local="2026-11-14T03:20:00" orden="480">11.5</tmin>
+      <tmed orden="255">15.9</tmed>
+      <racha hora_local="2026-11-14T15:00:00" orden="175">42</racha>
+      <vmax hora_local="2026-11-14T23:30:00" orden="247">23</vmax>
+      <pre_0024 orden="445">1.2</pre_0024>
+      <pre_0006>0.0</pre_0006>
+      <pre_0612>0.8</pre_0612>
+      <pre_1218>0.4</pre_1218>
+      <pre_1824>0.0</pre_1824>
+    </periodo>
+    <periodo utc="" local="2026-11-15T00:00:00">
+      <tmax hora_local="2026-11-15T14:50:00" orden="462">16.0</tmax>
+      <tmin hora_local="2026-11-15T07:10:00" orden="366">9.5</tmin>
+      <tmed orden="451">12.8</tmed>
+      <racha hora_local="2026-11-15T05:00:00" orden="292">39</racha>
+      <vmax hora_local="2026-11-15T08:30:00" orden="289">22</vmax>
+      <pre_0024 orden="254">0.8</pre_0024>
+      <pre_0006>0.0</pre_0006>
+      <pre_0612>0.0</pre_0612>
+      <pre_1218>0.6</pre_1218>
+      <pre_1824>0.2</pre_1824>
+    </periodo>
+    <periodo utc="" local="2026-11-16T00:00:00">
+      <tmax hora_local="2026-11-16T15:10:00" orden="211">21.4</tmax>
+      <tmin hora_local="2026-11-16T07:40:00" orden="365">9.4</tmin>
+      <tmed orden="305">15.4</tmed>
+      <racha hora_local="2026-11-16T02:10:00" orden="384">30</racha>
+      <vmax hora_local="2026-11-16T02:10:00" orden="392">17</vmax>
+      <pre_0024 orden="446">0.0</pre_0024>
+      <pre_0006>0.0</pre_0006>
+      <pre_0612>0.0</pre_0612>
+      <pre_1218>0.0</pre_1218>
+      <pre_1824>0.0</pre_1824>
+    </periodo>
+    <periodo utc="" local="2026-11-17T00:00:00">
+      <tmax hora_local="2026-11-17T14:40:00" orden="197">21.7</tmax>
+      <tmin hora_local="2026-11-17T05:30:00" orden="178">9.4</tmin>
+      <tmed orden="382">15.6</tmed>
+      <racha hora_local="2026-11-17T14:00:00" orden="509">36</racha>
+      <vmax hora_local="2026-11-17T14:00:00" orden="405">23</vmax>
+      <pre_0024 orden="533">0.0</pre_0024>
+      <pre_0006>0.0</pre_0006>
+      <pre_0612>0.0</pre_0612>
+      <pre_1218>0.0</pre_1218>
+      <pre_1824>0.0</pre_1824>
+    </periodo>
+    <periodo utc="" local="2026-11-18T00:00:00">
+      <tmax hora_local="2026-11-18T15:40:00" orden="103">25.3</tmax>
+      <tmin hora_local="2026-11-18T08:30:00" orden="662">17.3</tmin>
+      <tmed orden="127">21.3</tmed>
+      <racha hora_local="2026-11-18T13:10:00" orden="494">42</racha>
+      <vmax hora_local="2026-11-18T14:00:00" orden="385">26</vmax>
+      <pre_0024 orden="674">0.0</pre_0024>
+      <pre_0006>0.0</pre_0006>
+      <pre_0612>0.0</pre_0612>
+      <pre_1218>0.0</pre_1218>
+      <pre_1824>0.0</pre_1824>
+    </periodo>
+    <periodo utc="" local="2026-11-19T00:00:00">
+      <tmax hora_local="2026-11-19T00:00:00" orden="199">20.9</tmax>
+      <tmin hora_local="2026-11-19T21:20:00" orden="579">11.5</tmin>
+      <tmed orden="213">16.2</tmed>
+      <racha hora_local="2026-11-19T08:00:00" orden="214">60</racha>
+      <vmax hora_local="2026-11-19T08:00:00" orden="185">36</vmax>
+      <pre_0024 orden="382">0.8</pre_0024>
+      <pre_0006>0.8</pre_0006>
+      <pre_0612>0.0</pre_0612>
+      <pre_1218>0.0</pre_1218>
+      <pre_1824>0.0</pre_1824>
+    </periodo>
+    <periodo utc="" local="2026-11-20T00:00:00">
+      <tmax hora_local="2026-11-20T14:30:00" orden="294">18.0</tmax>
+      <tmin hora_local="2026-11-20T05:50:00" orden="644">11.0</tmin>
+      <tmed orden="225">14.5</tmed>
+      <racha hora_local="2026-11-20T02:10:00" orden="65">46</racha>
+      <vmax hora_local="2026-11-20T02:10:00" orden="88">27</vmax>
+      <pre_0024 orden="426">0.0</pre_0024>
+      <pre_0006>0.0</pre_0006>
+      <pre_0612>0.0</pre_0612>
+      <pre_1218>0.0</pre_1218>
+      <pre_1824>0.0</pre_1824>
+    </periodo>
+  </estacion>
+</root>

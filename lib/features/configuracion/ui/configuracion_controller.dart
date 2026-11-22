@@ -10,10 +10,12 @@ class ConfiguracionController extends ChangeNotifier {
     required AemetCliente cliente,
     required String apiBaseDirecta,
     String servidorPorDefecto = '',
+    String tokenPorDefecto = '',
   }) : _repositorio = repositorio,
        _cliente = cliente,
        _apiBaseDirecta = apiBaseDirecta,
-       _servidorPorDefecto = _normalizarUrlPorDefecto(servidorPorDefecto);
+       _servidorPorDefecto = _normalizarUrlPorDefecto(servidorPorDefecto),
+       _tokenPorDefecto = tokenPorDefecto.trim();
 
   static String _normalizarUrlPorDefecto(String valor) =>
       valor.trim().replaceFirst(RegExp(r'/+$'), '');
@@ -22,6 +24,7 @@ class ConfiguracionController extends ChangeNotifier {
   final AemetCliente _cliente;
   final String _apiBaseDirecta;
   final String _servidorPorDefecto;
+  final String _tokenPorDefecto;
 
   String _apiKey = '';
   ThemeMode _tema = ThemeMode.system;
@@ -67,14 +70,16 @@ class ConfiguracionController extends ChangeNotifier {
     if (servidor != null) {
       _usarServidor = servidor.activo;
       _servidorUrl = servidor.url;
-      _servidorToken = servidor.token;
+      _servidorToken = servidor.token.isNotEmpty
+          ? servidor.token
+          : _tokenPorDefecto;
     } else {
       _usarServidor =
           _servidorPorDefecto.isNotEmpty || servidorRelativoPorDefecto;
       // En la web servida por el mismo dominio conviene usar rutas relativas;
       // en las apps nativas se usa la URL absoluta por defecto.
       _servidorUrl = servidorRelativoPorDefecto ? '' : _servidorPorDefecto;
-      _servidorToken = '';
+      _servidorToken = _tokenPorDefecto;
     }
 
     _aplicarClientes();
@@ -145,10 +150,14 @@ class ConfiguracionController extends ChangeNotifier {
     final texto = valor.trim().replaceFirst(RegExp(r'/+$'), '');
     if (texto.isEmpty) return '';
     final uri = Uri.tryParse(texto);
+    final esLocal =
+        uri?.host == 'localhost' ||
+        uri?.host == '127.0.0.1' ||
+        uri?.host == '::1';
     if (uri == null ||
         !uri.hasScheme ||
-        (uri.scheme != 'http' && uri.scheme != 'https') ||
-        uri.host.isEmpty) {
+        uri.host.isEmpty ||
+        (uri.scheme != 'https' && !(uri.scheme == 'http' && esLocal))) {
       return null;
     }
     return texto;
@@ -161,7 +170,7 @@ class ConfiguracionController extends ChangeNotifier {
   }) async {
     final normalizada = _normalizarUrl(url);
     if (normalizada == null) {
-      _mensajeServidor = 'La URL del servidor no es válida. Usa https://meteo.jlizquierdo.com.';
+      _mensajeServidor = 'La URL del servidor debe usar HTTPS. Ejemplo: https://meteo.jlizquierdo.com.';
       _servidorCorrecto = false;
       notifyListeners();
       return false;

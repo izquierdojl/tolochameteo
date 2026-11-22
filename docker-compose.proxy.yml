@@ -1,0 +1,37 @@
+# TolochaMeteo — solo proxy de clave AEMET (sin web).
+#
+# Uso:
+#   cp .env.example .env
+#   nano .env                     # AEMET_API_KEY y PROXY_TOKEN
+#   docker compose -f docker-compose.proxy.yml up -d
+#
+# Apache publica meteo.jlizquierdo.com por HTTPS y reenvía todo a
+# 127.0.0.1:22304. El proxy añade la clave de AEMET y exige el token familiar.
+#
+# La raíz "/" del subdominio devolverá 404: solo existen las rutas
+# /aemet-api, /aemet-sh, /aemet-xml, /aemet-eltiempo y /healthz.
+name: tolochameteo-proxy
+
+services:
+  proxy:
+    image: ghcr.io/izquierdojl/tolochameteo-proxy:latest
+    container_name: tolochameteo-proxy
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      # Puerto reservado para la comunicación de la app con el servidor.
+      # Cambia 22304 si usas otro.
+      - "127.0.0.1:22304:8081"
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

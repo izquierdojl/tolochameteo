@@ -1,0 +1,8 @@
+tipo: infra
+id: 36ad6684
+titulo: "Publicar releases solo desde main"
+autor:
+  nombre: "izquierdojl"
+  email: "jlizquierdo@jlizquierdo.com"
+fecha: "2026-11-22T00:39:30+01:00"
+branch: dev

@@ -1,0 +1,11 @@
+Package: tolochameteo
+Version: @VERSION@
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: izquierdojl <jlizquierdo@jlizquierdo.com>
+Homepage: https://github.com/izquierdojl/tolochameteo
+Depends: libgtk-3-0, libblkid1, liblzma5, libgeoclue-2-0
+Description: Previsión y datos meteorológicos de AEMET
+ Aplicación de escritorio para consultar la previsión municipal,
+ los datos de estaciones y los mapas de radar de AEMET.

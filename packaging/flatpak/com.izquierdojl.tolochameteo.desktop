@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TolochaMeteo
+GenericName=Meteorología
+Comment=Previsión y datos meteorológicos de AEMET
+Exec=tolochameteo
+Icon=com.izquierdojl.tolochameteo
+Terminal=false
+Categories=Utility;
+StartupWMClass=com.izquierdojl.tolochameteo
+Keywords=AEMET;meteo;tiempo;previsión;clima;

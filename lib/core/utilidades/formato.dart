@@ -16,10 +16,72 @@ String formatearFechaLarga(DateTime fecha) =>
 String formatearDiaSemana(DateTime fecha) =>
     capitalizar(DateFormat('EEEE', 'es_ES').format(fecha));
 
+String formatearDiaCorto(DateTime fecha) =>
+    capitalizar(DateFormat('EEE d', 'es_ES').format(fecha));
+
+String formatearDiaMes(DateTime fecha) =>
+    DateFormat("d 'de' MMMM", 'es_ES').format(fecha);
+
+String formatearRangoDias(DateTime desde, DateTime hasta) {
+  var inicio = DateTime(desde.year, desde.month, desde.day);
+  var fin = DateTime(hasta.year, hasta.month, hasta.day);
+  if (inicio.isAfter(fin)) {
+    final intercambio = inicio;
+    inicio = fin;
+    fin = intercambio;
+  }
+
+  final diaInicio = DateFormat('EEEE d', 'es_ES').format(inicio);
+  final diaFin = DateFormat('EEEE d', 'es_ES').format(fin);
+  final mesInicio = DateFormat('MMMM', 'es_ES').format(inicio);
+  final mesFin = DateFormat('MMMM', 'es_ES').format(fin);
+
+  if (inicio.year == fin.year &&
+      inicio.month == fin.month &&
+      inicio.day == fin.day) {
+    return 'El $diaInicio de $mesInicio';
+  }
+  if (inicio.year == fin.year && inicio.month == fin.month) {
+    return 'Del $diaInicio al $diaFin de $mesFin';
+  }
+  if (inicio.year == fin.year) {
+    return 'Del $diaInicio de $mesInicio al $diaFin de $mesFin';
+  }
+  return 'Del $diaInicio de $mesInicio de ${inicio.year} '
+      'al $diaFin de $mesFin de ${fin.year}';
+}
+
 String formatearHora(DateTime fecha) =>
     DateFormat('HH:mm', 'es_ES').format(fecha);
 
 String formatearHoraCorta(int hora) => '${hora.toString().padLeft(2, '0')}:00';
+
+bool esMismoDia(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+String formatearDiaRelativo(DateTime fecha, {DateTime? referencia}) {
+  final hoy = referencia ?? DateTime.now();
+  final manana = DateTime(hoy.year, hoy.month, hoy.day + 1);
+  final ayer = DateTime(hoy.year, hoy.month, hoy.day - 1);
+  final patron = fecha.year == hoy.year
+      ? "EEEE d 'de' MMMM"
+      : "EEEE d 'de' MMMM 'de' y";
+  final dia = DateFormat(patron, 'es_ES').format(fecha);
+  if (esMismoDia(fecha, hoy)) return 'Hoy, $dia';
+  if (esMismoDia(fecha, manana)) return 'Mañana, $dia';
+  if (esMismoDia(fecha, ayer)) return 'Ayer, $dia';
+  return capitalizar(dia);
+}
+
+String formatearHoraConDia(DateTime fecha, {DateTime? referencia}) {
+  final hoy = referencia ?? DateTime.now();
+  final manana = DateTime(hoy.year, hoy.month, hoy.day + 1);
+  final ayer = DateTime(hoy.year, hoy.month, hoy.day - 1);
+  if (esMismoDia(fecha, hoy)) return 'Hoy ${formatearHora(fecha)}';
+  if (esMismoDia(fecha, manana)) return 'Mañana ${formatearHora(fecha)}';
+  if (esMismoDia(fecha, ayer)) return 'Ayer ${formatearHora(fecha)}';
+  return '${formatearDiaCorto(fecha)}, ${formatearHora(fecha)}';
+}
 
 String formatearTemperatura(double? valor) {
   if (valor == null) return '—';
@@ -57,6 +119,11 @@ String formatearViento(double? velocidad, {String direccion = ''}) {
 String formatearRacha(double? valor) {
   if (valor == null) return '—';
   return '${_numero.format(valor)} km/h';
+}
+
+String formatearVelocidadMs(double? valor) {
+  if (valor == null) return '—';
+  return '${_numero.format(valor)} m/s';
 }
 
 String formatearCota(double? valor) {
@@ -108,15 +175,11 @@ String formatearActualizado(DateTime? fecha) {
 
 String formatearHoraDato(DateTime fecha) {
   final hoy = DateTime.now();
-  final ayer = hoy.subtract(const Duration(days: 1));
-  if (fecha.year == hoy.year &&
-      fecha.month == hoy.month &&
-      fecha.day == hoy.day) {
+  final ayer = DateTime(hoy.year, hoy.month, hoy.day - 1);
+  if (esMismoDia(fecha, hoy)) {
     return 'Hoy ${formatearHora(fecha)}';
   }
-  if (fecha.year == ayer.year &&
-      fecha.month == ayer.month &&
-      fecha.day == ayer.day) {
+  if (esMismoDia(fecha, ayer)) {
     return 'Ayer ${formatearHora(fecha)}';
   }
   return '${formatearFechaCorta(fecha)} ${formatearHora(fecha)}';

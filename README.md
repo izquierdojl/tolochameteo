@@ -17,7 +17,9 @@ Docker** para abrirla o instalarla fácilmente en cualquier equipo.
 - **Previsión por horas (48 h)** con gráfico de temperatura y precipitación y tabla
   completa.
 - **Estaciones**: observación de las últimas horas y climatología diaria de los
-  últimos días.
+  últimos días; AEMET publica los datos validados con unos cuatro días de retraso y
+  la app lo indica. Incluye un resumen provisional de los días recientes, separado de
+  los datos validados.
 - **Mapas**: radar de lluvia animado de RainViewer, composición de radares de AEMET
   sobre OpenStreetMap y acceso a los mapas oficiales de AEMET (radar, satélite,
   rayos y avisos).
@@ -44,8 +46,16 @@ o el gestor de archivos.
 
 ### Linux y Windows
 
-- Linux: `tolochameteo-linux-x86_64.tar.gz` en la última release.
-- Windows: `tolochameteo-windows-x64.zip` en la última release.
+- Linux:
+  - `tolochameteo-amd64.deb` (Debian/Ubuntu): `sudo apt install ./tolochameteo-amd64.deb`.
+  - `tolochameteo-x86_64.rpm` (Fedora/openSUSE): `sudo dnf install ./tolochameteo-x86_64.rpm`.
+  - `tolochameteo-x86_64.flatpak`: `flatpak install --user ./tolochameteo-x86_64.flatpak`.
+  - `tolochameteo-linux-x86_64.tar.gz` (portátil).
+- Windows:
+  - `tolochameteo-windows-x64.msi` (instalador): `msiexec /i tolochameteo-windows-x64.msi`.
+  - `tolochameteo-windows-x64.zip` (portátil).
+
+Todos los paquetes se publican en la última release con su checksum SHA-256.
 
 ### iOS
 
@@ -85,24 +95,32 @@ tener que repetirla en cada dispositivo:
 
 - El servidor incluye un **proxy de solo lectura** (`server/proxy.mjs`) que añade
   la clave de AEMET y exige un token familiar.
-- Los dispositivos solo guardan la URL y el token. La URL por defecto es
-  `https://meteo.jlizquierdo.com`.
+- Las compilaciones nativas privadas llevan la URL `https://meteo.jlizquierdo.com` y
+  el token del proxy embebidos desde el GitHub Secret `PROXY_TOKEN`; no hay que
+  configurar nada. La web pide el token una vez por navegador.
+- El token solo da acceso al proxy (no es la clave de AEMET) y se puede extraer de un
+  APK; por eso las compilaciones son privadas y el token se puede rotar.
+- Todo el tráfico público va por HTTPS; los contenedores solo escuchan en loopback.
 - La previsión sigue teniendo el XML público como alternativa; las estaciones
   necesitan el servidor o una clave local.
 
 Despliegue completo: [`deploy/VPS.md`](deploy/VPS.md). El `docker-compose.yml`
-levanta la web y el proxy en `127.0.0.1:8080` y `127.0.0.1:8081`; Apache publica
-`meteo.jlizquierdo.com` con HTTPS.
+levanta la web y el proxy en `127.0.0.1:8080` y `127.0.0.1:8081`; si solo quieres
+el proxy (sin web), usa `docker-compose.proxy.yml` con el puerto reservado
+`127.0.0.1:22304`.
 
-En la app: **Ajustes → Servidor central**, URL del servidor, token familiar y
-**Probar servidor**. Si compilas para la familia, puedes fijar la URL:
+En la app: **Ajustes → Servidor central** permite comprobar la URL y el token. En
+las releases nativas ya vienen configurados; la web pide el token una vez.
+
+Si compilas manualmente para la familia:
 
 ```bash
 flutter build apk --release \
-  --dart-define=AEMET_SERVER_URL=https://meteo.jlizquierdo.com
+  --dart-define=AEMET_SERVER_URL=https://meteo.jlizquierdo.com \
+  --dart-define=PROXY_TOKEN="$(cat ~/keystores/tolochameteo/proxy_token.txt)"
 ```
 
-El token se pega una vez en cada dispositivo; nunca se mete en el binario.
+No commitees el token: en CI se inyecta desde el secreto `PROXY_TOKEN`.
 
 ## Datos y atribución
 
@@ -170,8 +188,10 @@ La constitución completa y el flujo de trabajo están en [`AGENTS.md`](AGENTS.m
 
 ### CI/CD
 
-- `ci.yml`: gobernanza, formato, análisis, tests, commitlint y builds de comprobación.
-- `version.yml`: al fusionar en `dev`, espera CI verde, calcula el bump semver, crea el
-  tag y lanza el release.
-- `release.yml`: APK, iOS sin firmar, Linux, Windows, imagen web y proxy en GHCR, y
-  GitHub Releases.
+- `ci.yml`: gobernanza, formato, análisis, tests y commitlint; builds de comprobación en
+  `dev` y solo calidad en los PRs a `main`.
+- `prepare-release.yml` (manual, sobre `dev`): espera CI verde, calcula el bump semver y
+  crea el commit de versión sin tag.
+- `release.yml` (al fusionar en `main`): crea el tag `vX.Y.Z` en `main`, publica APK,
+  iOS sin firmar, Linux, Windows, imagen web y proxy en GHCR, y sincroniza `main` en
+  `dev`.

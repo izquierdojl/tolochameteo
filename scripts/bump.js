@@ -6,9 +6,10 @@ import { fileURLToPath } from 'node:url'
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const bump = process.argv[2]
 const sinGit = process.argv.includes('--no-git')
+const sinTag = process.argv.includes('--no-tag')
 
 if (!['major', 'minor', 'patch'].includes(bump ?? '')) {
-  console.error('Uso: node scripts/bump.js <major|minor|patch> [--no-git]')
+  console.error('Uso: node scripts/bump.js <major|minor|patch> [--no-git] [--no-tag]')
   process.exit(1)
 }
 
@@ -58,6 +59,12 @@ if (!sinGit) {
   if (existsSync(paqueteRuta)) ficheros.push('package.json')
   execSync(`git add ${ficheros.join(' ')}`, { cwd: raiz })
   execSync(`git commit -m "chore(release): v${siguienteNombre}"`, { cwd: raiz })
-  execSync(`git tag -a v${siguienteNombre} -m "v${siguienteNombre}"`, { cwd: raiz })
-  console.log(`Commit y tag v${siguienteNombre} creados`)
+  if (!sinTag) {
+    execSync(`git tag -a v${siguienteNombre} -m "v${siguienteNombre}"`, { cwd: raiz })
+  }
+  console.log(
+    sinTag
+      ? `Commit v${siguienteNombre} creado (sin tag)`
+      : `Commit y tag v${siguienteNombre} creados`,
+  )
 }
