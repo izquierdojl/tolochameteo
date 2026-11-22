@@ -1,7 +1,7 @@
 {
   "app-id": "com.izquierdojl.tolochameteo",
   "runtime": "org.gnome.Platform",
-  "runtime-version": "48",
+  "runtime-version": "49",
   "sdk": "org.gnome.Sdk",
   "command": "tolochameteo",
   "finish-args": [
@@ -19,7 +19,7 @@
       "buildsystem": "simple",
       "build-commands": [
         "mkdir -p /app/tolochameteo",
-        "cp -r bundle/. /app/tolochameteo/",
+        "cp -r . /app/tolochameteo/",
         "install -Dm755 tolochameteo-wrapper.sh /app/bin/tolochameteo",
         "install -Dm644 com.izquierdojl.tolochameteo.desktop /app/share/applications/com.izquierdojl.tolochameteo.desktop",
         "install -Dm644 tolochameteo.png /app/share/icons/hicolor/1024x1024/apps/com.izquierdojl.tolochameteo.png"

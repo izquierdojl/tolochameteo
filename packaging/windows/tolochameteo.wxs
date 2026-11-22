@@ -30,8 +30,8 @@
   </Fragment>
 
   <Fragment>
-    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
-      <Files Include="$(var.SourceDir)\**" />
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER" Source="$(var.SourceDir)">
+      <Files Include="**" />
     </ComponentGroup>
 
     <Component Id="ApplicationShortcut" Directory="ApplicationProgramsFolder" Guid="*">
