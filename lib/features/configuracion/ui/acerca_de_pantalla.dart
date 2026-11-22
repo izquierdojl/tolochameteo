@@ -103,6 +103,18 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
                 ),
                 const Divider(height: 1),
                 ListTile(
+                  leading: const Icon(Icons.copyright_outlined),
+                  title: const Text('Licencia MIT'),
+                  subtitle: const Text(
+                    'Código abierto; los datos de AEMET, OpenStreetMap y '
+                    'RainViewer mantienen sus condiciones.',
+                  ),
+                  onTap: () => _abrir(
+                    'https://github.com/izquierdojl/tolochameteo/blob/main/LICENSE',
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: const Icon(Icons.privacy_tip_outlined),
                   title: const Text('Privacidad'),
                   subtitle: const Text(

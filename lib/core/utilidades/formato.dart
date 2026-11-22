@@ -160,6 +160,49 @@ String formatearDireccionGrados(double? grados) {
   return direcciones[indice];
 }
 
+double? gradosDesdeRumbo(String rumbo) {
+  final texto = rumbo.trim().toUpperCase();
+  if (texto.isEmpty ||
+      texto == 'C' ||
+      texto == 'CALMA' ||
+      texto == '—' ||
+      texto == '-') {
+    return null;
+  }
+
+  final numero = double.tryParse(texto.replaceAll(',', '.'));
+  if (numero != null) return numero % 360;
+
+  const rumbos = <String, double>{
+    'N': 0,
+    'NNE': 22.5,
+    'NE': 45,
+    'ENE': 67.5,
+    'E': 90,
+    'ESE': 112.5,
+    'SE': 135,
+    'SSE': 157.5,
+    'S': 180,
+    'SSO': 202.5,
+    'SO': 225,
+    'OSO': 247.5,
+    'O': 270,
+    'ONO': 292.5,
+    'NO': 315,
+    'NNO': 337.5,
+    'SSW': 202.5,
+    'SW': 225,
+    'WSW': 247.5,
+    'W': 270,
+    'WNW': 292.5,
+    'NW': 315,
+    'NNW': 337.5,
+  };
+  return rumbos[texto];
+}
+
+double anguloFlechaViento(double grados) => (grados + 180) % 360;
+
 String formatearActualizado(DateTime? fecha) {
   if (fecha == null) return 'Sin fecha de actualización';
   final diferencia = DateTime.now().difference(fecha);

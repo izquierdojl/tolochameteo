@@ -20,6 +20,13 @@ class PeriodoViento {
   final double? velocidad;
 }
 
+class MuestraTemperatura {
+  const MuestraTemperatura({required this.hora, this.valor});
+
+  final int hora;
+  final double? valor;
+}
+
 class DiaPrevision {
   const DiaPrevision({
     required this.fecha,
@@ -28,6 +35,8 @@ class DiaPrevision {
     this.estadoCielo = const [],
     this.viento = const [],
     this.rachaMax = const [],
+    this.temperaturasHora = const [],
+    this.sensacionesHora = const [],
     this.tempMax,
     this.tempMin,
     this.sensMax,
@@ -43,6 +52,8 @@ class DiaPrevision {
   final List<PeriodoValor> estadoCielo;
   final List<PeriodoViento> viento;
   final List<PeriodoValor> rachaMax;
+  final List<MuestraTemperatura> temperaturasHora;
+  final List<MuestraTemperatura> sensacionesHora;
   final double? tempMax;
   final double? tempMin;
   final double? sensMax;

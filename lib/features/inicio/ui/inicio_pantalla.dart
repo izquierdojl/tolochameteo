@@ -2,14 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/models/favorito.dart';
-import '../../../core/models/observacion.dart';
-import '../../../core/models/prevision.dart';
-import '../../../core/utilidades/formato.dart';
-import '../../../core/utilidades/iconos_meteo.dart';
 import '../../../core/widgets/estados.dart';
 import '../../configuracion/ui/configuracion_controller.dart';
 import '../../favoritos/ui/favoritos_controller.dart';
 import 'inicio_controller.dart';
+import 'widgets/rejilla_tarjetas_inicio.dart';
+import 'widgets/tarjeta_estacion_inicio.dart';
+import 'widgets/tarjeta_municipio_inicio.dart';
 
 class InicioPantalla extends StatefulWidget {
   const InicioPantalla({
@@ -129,20 +128,22 @@ class _InicioPantallaState extends State<InicioPantalla> {
                 ),
               ),
               const SizedBox(height: 8),
-              for (final favorito in favoritos.municipios) ...[
-                _TarjetaMunicipio(
-                  favorito: favorito,
-                  resumen: inicio.resumenesMunicipios[favorito.clave],
-                  error: inicio.errores[favorito.clave],
-                  cargando: inicio.cargando,
-                  alAbrir: () => widget.alVerMunicipio(favorito),
-                  alQuitar: () async {
-                    await favoritos.quitar(favorito);
-                  },
-                ),
-                const SizedBox(height: 10),
-              ],
-              const SizedBox(height: 8),
+              RejillaTarjetasInicio(
+                tarjetas: [
+                  for (final favorito in favoritos.municipios)
+                    TarjetaMunicipioInicio(
+                      favorito: favorito,
+                      resumen: inicio.resumenesMunicipios[favorito.clave],
+                      error: inicio.errores[favorito.clave],
+                      cargando: inicio.cargando,
+                      alAbrir: () => widget.alVerMunicipio(favorito),
+                      alQuitar: () async {
+                        await favoritos.quitar(favorito);
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
             ],
             if (favoritos.estaciones.isNotEmpty) ...[
               _TituloSeccion(
@@ -155,20 +156,22 @@ class _InicioPantallaState extends State<InicioPantalla> {
                 ),
               ),
               const SizedBox(height: 8),
-              for (final favorito in favoritos.estaciones) ...[
-                _TarjetaEstacion(
-                  favorito: favorito,
-                  resumen: inicio.resumenesEstaciones[favorito.clave],
-                  error: inicio.errores[favorito.clave],
-                  cargando: inicio.cargando,
-                  sinClave: inicio.sinClave,
-                  alAbrir: () => widget.alVerEstacion(favorito),
-                  alQuitar: () async {
-                    await favoritos.quitar(favorito);
-                  },
-                ),
-                const SizedBox(height: 10),
-              ],
+              RejillaTarjetasInicio(
+                tarjetas: [
+                  for (final favorito in favoritos.estaciones)
+                    TarjetaEstacionInicio(
+                      favorito: favorito,
+                      resumen: inicio.resumenesEstaciones[favorito.clave],
+                      error: inicio.errores[favorito.clave],
+                      cargando: inicio.cargando,
+                      sinClave: inicio.sinClave,
+                      alAbrir: () => widget.alVerEstacion(favorito),
+                      alQuitar: () async {
+                        await favoritos.quitar(favorito);
+                      },
+                    ),
+                ],
+              ),
             ],
           ],
           const SizedBox(height: 8),
@@ -212,222 +215,6 @@ class _TituloSeccion extends StatelessWidget {
         const Spacer(),
         accion,
       ],
-    );
-  }
-}
-
-class _TarjetaMunicipio extends StatelessWidget {
-  const _TarjetaMunicipio({
-    required this.favorito,
-    required this.resumen,
-    required this.error,
-    required this.cargando,
-    required this.alAbrir,
-    required this.alQuitar,
-  });
-
-  final Favorito favorito;
-  final PrevisionMunicipio? resumen;
-  final String? error;
-  final bool cargando;
-  final VoidCallback alAbrir;
-  final VoidCallback alQuitar;
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    final dia = resumen?.dias.isNotEmpty == true ? resumen!.dias.first : null;
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: alAbrir,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
-          child: Row(
-            children: [
-              Icon(
-                dia == null
-                    ? Icons.location_city_outlined
-                    : iconoDesdeEstado(dia.codigoCielo, dia.descripcionCielo),
-                size: 36,
-                color: tema.colorScheme.primary,
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      favorito.nombre,
-                      style: tema.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      '${favorito.provincia} · ${favorito.comunidad}',
-                      style: tema.textTheme.bodySmall?.copyWith(
-                        color: tema.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    if (dia != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        '${dia.descripcionCielo.isEmpty ? 'Sin descripción' : dia.descripcionCielo}'
-                        ' · Máx. ${formatearTemperatura(dia.tempMax)}'
-                        ' · Mín. ${formatearTemperatura(dia.tempMin)}',
-                        style: tema.textTheme.bodySmall,
-                      ),
-                    ] else if (error != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        error!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: tema.textTheme.bodySmall?.copyWith(
-                          color: tema.colorScheme.error,
-                        ),
-                      ),
-                    ] else if (cargando) ...[
-                      const SizedBox(height: 6),
-                      const LinearProgressIndicator(minHeight: 2),
-                    ],
-                  ],
-                ),
-              ),
-              if (dia?.probabilidadPrecipitacion != null)
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.water_drop_outlined,
-                        size: 16,
-                        color: tema.colorScheme.tertiary,
-                      ),
-                      Text(
-                        '${dia!.probabilidadPrecipitacion}%',
-                        style: tema.textTheme.labelSmall,
-                      ),
-                    ],
-                  ),
-                ),
-              IconButton(
-                tooltip: 'Quitar de favoritos',
-                onPressed: alQuitar,
-                icon: const Icon(Icons.star),
-                color: tema.colorScheme.primary,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TarjetaEstacion extends StatelessWidget {
-  const _TarjetaEstacion({
-    required this.favorito,
-    required this.resumen,
-    required this.error,
-    required this.cargando,
-    required this.sinClave,
-    required this.alAbrir,
-    required this.alQuitar,
-  });
-
-  final Favorito favorito;
-  final Observacion? resumen;
-  final String? error;
-  final bool cargando;
-  final bool sinClave;
-  final VoidCallback alAbrir;
-  final VoidCallback alQuitar;
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: alAbrir,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
-          child: Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: tema.colorScheme.secondaryContainer,
-                child: Icon(
-                  Icons.sensors,
-                  color: tema.colorScheme.onSecondaryContainer,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      favorito.nombre,
-                      style: tema.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      '${favorito.provincia} · ${favorito.altitud ?? 0} m',
-                      style: tema.textTheme.bodySmall?.copyWith(
-                        color: tema.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    if (resumen != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        '${formatearTemperatura(resumen!.temperatura)} · '
-                        'Hum. ${formatearHumedad(resumen!.humedad)} · '
-                        'Viento ${formatearViento(resumen!.vientoVelocidad, direccion: formatearDireccionGrados(resumen!.vientoDireccion))}',
-                        style: tema.textTheme.bodySmall,
-                      ),
-                      Text(
-                        formatearHoraDato(resumen!.fecha),
-                        style: tema.textTheme.labelSmall?.copyWith(
-                          color: tema.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ] else if (sinClave) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        'Añade una clave de AEMET para ver sus datos.',
-                        style: tema.textTheme.bodySmall?.copyWith(
-                          color: tema.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ] else if (error != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        error!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: tema.textTheme.bodySmall?.copyWith(
-                          color: tema.colorScheme.error,
-                        ),
-                      ),
-                    ] else if (cargando) ...[
-                      const SizedBox(height: 6),
-                      const LinearProgressIndicator(minHeight: 2),
-                    ],
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: 'Quitar de favoritos',
-                onPressed: alQuitar,
-                icon: const Icon(Icons.star),
-                color: tema.colorScheme.primary,
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

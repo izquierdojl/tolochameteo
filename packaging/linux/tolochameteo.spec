@@ -2,7 +2,7 @@ Name:           tolochameteo
 Version:        @VERSION@
 Release:        1%{?dist}
 Summary:        Previsión y datos meteorológicos de AEMET
-License:        Proprietary
+License:        MIT
 URL:            https://github.com/izquierdojl/tolochameteo
 BuildArch:      x86_64
 Requires:       gtk3

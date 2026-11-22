@@ -21,6 +21,18 @@ void main() {
       expect(prevision.dias.first.descripcionCielo, 'Cubierto con nieve');
       expect(prevision.dias.first.probabilidadPrecipitacion, 100);
       expect(prevision.dias.first.uvMax, 1);
+      expect(
+        prevision.dias.first.temperaturasHora
+            .map((muestra) => '${muestra.hora}:${muestra.valor}')
+            .toList(),
+        ['6:-1.0', '12:0.0', '18:1.0', '24:1.0'],
+      );
+      expect(
+        prevision.dias.first.sensacionesHora
+            .map((muestra) => '${muestra.hora}:${muestra.valor}')
+            .toList(),
+        ['6:-1.0', '12:-4.0', '18:1.0', '24:1.0'],
+      );
     });
 
     test('parsea la predicción horaria', () {
@@ -51,6 +63,12 @@ void main() {
       expect(prevision.dias.first.tempMax, 14);
       expect(prevision.dias.first.tempMin, 10);
       expect(prevision.dias.first.probabilidadPrecipitacion, 100);
+      expect(
+        prevision.dias.first.temperaturasHora
+            .map((muestra) => '${muestra.hora}:${muestra.valor}')
+            .toList(),
+        ['6:10.0', '12:11.0', '18:11.0', '24:12.0'],
+      );
     });
 
     test('parsea la predicción horaria', () {

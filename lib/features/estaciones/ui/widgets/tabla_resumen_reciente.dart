@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/models/resumen_diario.dart';
 import '../../../../core/utilidades/formato.dart';
+import '../../../../core/utilidades/orden.dart';
 
 class TablaResumenReciente extends StatelessWidget {
   const TablaResumenReciente({super.key, required this.dias, this.elaborado});
@@ -13,6 +14,7 @@ class TablaResumenReciente extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     if (dias.isEmpty) return const SizedBox.shrink();
+    final ordenados = masRecientePrimero(dias, (dia) => dia.fecha);
 
     return Card(
       child: Padding(
@@ -57,7 +59,7 @@ class TablaResumenReciente extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
-                formatearRangoDias(dias.first.fecha, dias.last.fecha),
+                formatearRangoDias(ordenados.last.fecha, ordenados.first.fecha),
                 key: const ValueKey('tabla-resumen-periodo'),
                 style: tema.textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w600,
@@ -133,7 +135,7 @@ class TablaResumenReciente extends StatelessWidget {
                   DataColumn(label: Text('Racha')),
                 ],
                 rows: [
-                  for (final dia in dias)
+                  for (final dia in ordenados)
                     DataRow(
                       cells: [
                         DataCell(Text(formatearFechaCorta(dia.fecha))),
