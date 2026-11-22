@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tolochameteo/app/theme/app_theme.dart';
 import 'package:tolochameteo/core/models/prevision.dart';
-import 'package:tolochameteo/core/utilidades/formato.dart';
 import 'package:tolochameteo/features/prevision/ui/widgets/tabla_horas.dart';
 
 void main() {
@@ -10,9 +10,7 @@ void main() {
     await initializeDateFormatting('es_ES');
   });
 
-  testWidgets('la tabla horaria muestra el día y marca el cambio a las 00:00', (
-    tester,
-  ) async {
+  testWidgets('agrupa por día con bandas y sin columna Día', (tester) async {
     final inicio = DateTime(2026, 11, 22, 12);
     final horas = [
       for (var i = 0; i < 26; i++)
@@ -21,7 +19,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(useMaterial3: true),
+        theme: AppTheme.claro,
         home: Scaffold(
           body: SingleChildScrollView(
             child: TablaHoras(horas: horas, referencia: inicio),
@@ -38,24 +36,30 @@ void main() {
       'Hoy, domingo 22 de noviembre · Mañana, lunes 23 de noviembre',
     );
 
-    final dia22 = formatearFechaCorta(DateTime(2026, 11, 22));
-    final dia23 = formatearFechaCorta(DateTime(2026, 11, 23));
-    expect(find.text(dia22), findsOneWidget);
-    expect(find.text(dia23), findsOneWidget);
-    expect(find.byKey(const ValueKey('dia-2026-11-24')), findsNothing);
+    expect(find.byType(DataTable), findsNothing);
+    expect(find.text('Día'), findsNothing);
+    expect(find.byKey(const ValueKey('banda-dia-2026-11-22')), findsOneWidget);
+    expect(find.byKey(const ValueKey('banda-dia-2026-11-23')), findsOneWidget);
+    expect(find.text('Hoy, domingo 22 de noviembre'), findsOneWidget);
+    expect(find.text('Mañana, lunes 23 de noviembre'), findsOneWidget);
 
-    final tabla = tester.widget<DataTable>(find.byType(DataTable));
-    final medianoche = tabla.rows[12];
-    expect((medianoche.cells.first.child as Text).data, dia23);
-    expect(medianoche.cells[1].child, isA<Text>());
-    expect((medianoche.cells[1].child as Text).data, '00:00');
-    expect(tabla.rows[13].cells.first.child, isA<SizedBox>());
+    final primera = horas.first.fechaHora.toIso8601String();
+    final ultima = horas.last.fechaHora.toIso8601String();
+    expect(find.byKey(ValueKey('fila-hora-$primera')), findsOneWidget);
+    expect(find.byKey(ValueKey('fila-hora-$ultima')), findsOneWidget);
 
-    final tema = Theme.of(tester.element(find.byType(TablaHoras)));
-    expect(
-      medianoche.color?.resolve(const <WidgetState>{}),
-      tema.colorScheme.surfaceContainerHigh,
+    final banda = tester.getTopLeft(
+      find.byKey(const ValueKey('banda-dia-2026-11-23')),
     );
-    expect(tabla.rows[0].color?.resolve(const <WidgetState>{}), isNull);
+    final medianoche = tester.getTopLeft(
+      find.byKey(
+        ValueKey('fila-hora-${DateTime(2026, 11, 23).toIso8601String()}'),
+      ),
+    );
+    expect(medianoche.dy, greaterThan(banda.dy));
+    expect(
+      tester.getSize(find.byKey(const ValueKey('banda-dia-2026-11-23'))).width,
+      greaterThan(600),
+    );
   });
 }

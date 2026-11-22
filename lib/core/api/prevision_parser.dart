@@ -49,6 +49,8 @@ PrevisionMunicipio parsearDiariaJson(List<dynamic> datos) {
         estadoCielo: _periodos(dia['estadoCielo']),
         viento: _vientos(dia['viento']),
         rachaMax: _periodos(dia['rachaMax']),
+        temperaturasHora: _muestras(temperatura['dato']),
+        sensacionesHora: _muestras(sensacion['dato']),
         tempMax: _numero(temperatura['maxima']),
         tempMin: _numero(temperatura['minima']),
         sensMax: _numero(sensacion['maxima']),
@@ -185,6 +187,19 @@ class _VientoJson {
   final String direccion;
   final double? velocidad;
   final double? racha;
+}
+
+List<MuestraTemperatura> _muestras(dynamic valor) {
+  final resultado = <MuestraTemperatura>[];
+  for (final elemento in _lista(valor)) {
+    final mapa = elemento as Map<String, dynamic>;
+    final hora = int.tryParse(mapa['hora']?.toString() ?? '');
+    final numero = _numero(mapa['value']);
+    if (hora == null || numero == null) continue;
+    resultado.add(MuestraTemperatura(hora: hora, valor: numero));
+  }
+  resultado.sort((a, b) => a.hora.compareTo(b.hora));
+  return resultado;
 }
 
 List<PeriodoValor> _periodos(dynamic valor) {

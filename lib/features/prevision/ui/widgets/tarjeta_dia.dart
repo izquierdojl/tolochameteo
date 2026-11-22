@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/app_theme.dart';
 import '../../../../core/models/prevision.dart';
 import '../../../../core/utilidades/formato.dart';
-import '../../../../core/utilidades/iconos_meteo.dart';
-import '../../../../core/widgets/estados.dart';
+import '../../../../core/widgets/escena_cielo.dart';
+import '../../../../core/widgets/pildora_dato.dart';
+import '../../../../core/widgets/pildora_viento.dart';
+import 'periodos_dia.dart';
 
 class TarjetaDia extends StatelessWidget {
   const TarjetaDia({super.key, required this.dia, required this.indice});
@@ -20,80 +23,7 @@ class TarjetaDia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final viento = dia.vientoPrincipal;
-    final detalle = <Widget>[];
-
-    void anadirPeriodos(
-      String titulo,
-      List<PeriodoValor> periodos,
-      String Function(PeriodoValor) formato,
-      IconData icono,
-    ) {
-      final conDatos = periodos.where((p) {
-        return (p.valor != null && p.valor != 0) ||
-            (p.descripcion ?? '').isNotEmpty;
-      }).toList();
-      if (conDatos.isEmpty) return;
-      detalle.add(
-        Padding(
-          padding: const EdgeInsets.only(top: 12, bottom: 4),
-          child: Text(
-            titulo,
-            style: tema.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      );
-      for (final periodo in conDatos) {
-        detalle.add(
-          DatoLinea(
-            etiqueta: _periodo(periodo.periodo),
-            valor: formato(periodo),
-            icono: icono,
-          ),
-        );
-      }
-    }
-
-    anadirPeriodos(
-      'Probabilidad de precipitación',
-      dia.probPrecipitacion,
-      (p) => formatearProbabilidad(p.valor),
-      Icons.water_drop_outlined,
-    );
-    anadirPeriodos(
-      'Estado del cielo',
-      dia.estadoCielo,
-      (p) => p.descripcion ?? '—',
-      Icons.wb_cloudy_outlined,
-    );
-    anadirPeriodos(
-      'Viento',
-      dia.viento
-          .map(
-            (v) => PeriodoValor(
-              periodo: v.periodo,
-              valor: v.velocidad,
-              descripcion: v.direccion,
-            ),
-          )
-          .toList(),
-      (p) => formatearViento(p.valor, direccion: p.descripcion ?? ''),
-      Icons.air,
-    );
-    anadirPeriodos(
-      'Rachas máximas',
-      dia.rachaMax,
-      (p) => formatearRacha(p.valor),
-      Icons.speed,
-    );
-    anadirPeriodos(
-      'Cota de nieve',
-      dia.cotaNieve,
-      (p) => formatearCota(p.valor),
-      Icons.ac_unit,
-    );
+    final periodos = periodosVisibles(dia);
 
     return Card(
       child: Padding(
@@ -101,159 +31,396 @@ class TarjetaDia extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _titulo,
-                        style: tema.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        formatearFechaCorta(dia.fecha),
-                        style: tema.textTheme.bodySmall?.copyWith(
-                          color: tema.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  iconoDesdeEstado(dia.codigoCielo, dia.descripcionCielo),
-                  size: 34,
-                  color: tema.colorScheme.primary,
-                ),
-                const SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      formatearTemperatura(dia.tempMax),
-                      style: tema.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: tema.colorScheme.tertiary,
-                      ),
-                    ),
-                    Text(
-                      formatearTemperatura(dia.tempMin),
-                      style: tema.textTheme.titleSmall?.copyWith(
-                        color: tema.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              dia.descripcionCielo.isEmpty
-                  ? 'Sin descripción del cielo'
-                  : dia.descripcionCielo,
-              style: tema.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _Pildora(
-                  icono: Icons.water_drop_outlined,
-                  texto:
-                      'Precip. ${formatearProbabilidad(dia.probabilidadPrecipitacion?.toDouble())}',
-                ),
-                _Pildora(
-                  icono: Icons.air,
-                  texto: viento == null
-                      ? 'Viento —'
-                      : formatearViento(
-                          viento.velocidad,
-                          direccion: viento.direccion,
-                        ),
-                ),
-                _Pildora(
-                  icono: Icons.speed,
-                  texto: 'Racha ${formatearRacha(dia.rachaMaxima)}',
-                ),
-                _Pildora(
-                  icono: Icons.thermostat,
-                  texto:
-                      'Sens. ${formatearTemperatura(dia.sensMax)} / ${formatearTemperatura(dia.sensMin)}',
-                ),
-                _Pildora(
-                  icono: Icons.opacity,
-                  texto:
-                      'Hum. ${formatearHumedad(dia.humedadMax?.toDouble())} / ${formatearHumedad(dia.humedadMin?.toDouble())}',
-                ),
-                if (dia.uvMax != null)
-                  _Pildora(
-                    icono: Icons.wb_sunny_outlined,
-                    texto: 'UV ${dia.uvMax}',
-                  ),
-                if (dia.cotaNievePrincipal != null)
-                  _Pildora(
-                    icono: Icons.ac_unit,
-                    texto: 'Nieve ${formatearCota(dia.cotaNievePrincipal)}',
-                  ),
-              ],
-            ),
-            if (detalle.isNotEmpty)
-              Theme(
-                data: tema.copyWith(dividerColor: Colors.transparent),
-                child: ExpansionTile(
-                  tilePadding: EdgeInsets.zero,
-                  childrenPadding: const EdgeInsets.only(bottom: 8),
-                  title: Text(
-                    'Todos los datos por periodos',
-                    style: tema.textTheme.labelLarge,
-                  ),
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: detalle,
-                    ),
-                  ],
+            _CabeceraDia(dia: dia, titulo: _titulo),
+            const SizedBox(height: 10),
+            _PildorasResumen(dia: dia),
+            if (dia.temperaturasHora.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              _FranjaTemperaturas(dia: dia),
+            ],
+            if (periodos.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Por periodos',
+                style: tema.textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
               ),
+              const SizedBox(height: 6),
+              for (var i = 0; i < periodos.length; i++) ...[
+                if (i > 0) const SizedBox(height: 8),
+                _TarjetaPeriodo(periodo: periodos[i]),
+              ],
+            ],
+            _MasDatos(dia: dia),
           ],
         ),
       ),
     );
   }
+}
 
-  String _periodo(String periodo) {
-    if (periodo.isEmpty) return 'Periodo';
-    if (periodo == '00-24') return 'Todo el día';
-    return '$periodo h';
+class _CabeceraDia extends StatelessWidget {
+  const _CabeceraDia({required this.dia, required this.titulo});
+
+  final DiaPrevision dia;
+  final String titulo;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final colores = context.coloresMeteo;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    titulo,
+                    style: tema.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    formatearFechaCorta(dia.fecha),
+                    style: tema.textTheme.bodySmall?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            EscenaCielo(
+              codigo: dia.codigoCielo,
+              descripcion: dia.descripcionCielo,
+              tamano: 56,
+            ),
+            const SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  formatearTemperatura(dia.tempMax),
+                  style: tema.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: colores.tempMax,
+                  ),
+                ),
+                Text(
+                  formatearTemperatura(dia.tempMin),
+                  style: tema.textTheme.titleSmall?.copyWith(
+                    color: colores.tempMin,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          dia.descripcionCielo.isEmpty
+              ? 'Sin descripción del cielo'
+              : dia.descripcionCielo,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: tema.textTheme.bodyMedium,
+        ),
+      ],
+    );
   }
 }
 
-class _Pildora extends StatelessWidget {
-  const _Pildora({required this.icono, required this.texto});
+class _PildorasResumen extends StatelessWidget {
+  const _PildorasResumen({required this.dia});
 
-  final IconData icono;
-  final String texto;
+  final DiaPrevision dia;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = context.coloresMeteo;
+    final viento = dia.vientoPrincipal;
+    final hijos = <Widget>[
+      if (dia.probabilidadPrecipitacion != null)
+        PildoraDato(
+          icono: Icons.water_drop_outlined,
+          colorIcono: colores.precipitacion,
+          texto: formatearProbabilidad(
+            dia.probabilidadPrecipitacion?.toDouble(),
+          ),
+        ),
+      if (viento != null &&
+          (viento.velocidad != null || viento.direccion.isNotEmpty))
+        PildoraViento(direccion: viento.direccion, velocidad: viento.velocidad),
+      if (dia.rachaMaxima != null)
+        PildoraDato(
+          icono: Icons.speed,
+          texto: 'Racha ${formatearRacha(dia.rachaMaxima)}',
+        ),
+      if (dia.sensMax != null || dia.sensMin != null)
+        PildoraDato(
+          icono: Icons.thermostat,
+          texto:
+              'Sens. ${formatearTemperatura(dia.sensMax)} / ${formatearTemperatura(dia.sensMin)}',
+        ),
+      if (dia.humedadMax != null || dia.humedadMin != null)
+        PildoraDato(
+          icono: Icons.opacity,
+          texto:
+              'Hum. ${formatearHumedad(dia.humedadMax?.toDouble())} / ${formatearHumedad(dia.humedadMin?.toDouble())}',
+        ),
+      if (dia.uvMax != null)
+        PildoraDato(icono: Icons.wb_sunny_outlined, texto: 'UV ${dia.uvMax}'),
+    ];
+
+    if (hijos.isEmpty) return const SizedBox.shrink();
+    return Wrap(spacing: 8, runSpacing: 6, children: hijos);
+  }
+}
+
+class _FranjaTemperaturas extends StatelessWidget {
+  const _FranjaTemperaturas({required this.dia});
+
+  final DiaPrevision dia;
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
       decoration: BoxDecoration(
         color: tema.colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icono, size: 15, color: tema.colorScheme.onSurfaceVariant),
-          const SizedBox(width: 6),
-          Text(texto, style: tema.textTheme.labelSmall),
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 6),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.schedule,
+                  size: 15,
+                  color: tema.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  'Temperatura cada 6 h',
+                  style: tema.textTheme.labelSmall?.copyWith(
+                    color: tema.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Row(
+            children: [
+              for (final muestra in dia.temperaturasHora)
+                Expanded(
+                  child: _MuestraTemperatura(dia: dia, muestra: muestra),
+                ),
+            ],
+          ),
         ],
       ),
     );
   }
+}
+
+class _MuestraTemperatura extends StatelessWidget {
+  const _MuestraTemperatura({required this.dia, required this.muestra});
+
+  final DiaPrevision dia;
+  final MuestraTemperatura muestra;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final colores = context.coloresMeteo;
+    final bloque = _bloqueParaHora(muestra.hora);
+    final cielo = _periodoPorHora(dia.estadoCielo, bloque);
+    final descripcion = (cielo?.descripcion ?? '').isNotEmpty
+        ? cielo!.descripcion!
+        : dia.descripcionCielo;
+    final codigo = (cielo?.descripcion ?? '').isNotEmpty
+        ? (cielo?.valor?.toInt().toString() ?? dia.codigoCielo)
+        : dia.codigoCielo;
+
+    return Column(
+      children: [
+        Text(
+          '${muestra.hora}h',
+          style: tema.textTheme.labelSmall?.copyWith(
+            color: tema.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 4),
+        EscenaCielo(codigo: codigo, descripcion: descripcion, tamano: 34),
+        const SizedBox(height: 4),
+        Text(
+          formatearTemperatura(muestra.valor),
+          style: tema.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: colores.tempMax,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TarjetaPeriodo extends StatelessWidget {
+  const _TarjetaPeriodo({required this.periodo});
+
+  final PeriodoDia periodo;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final colores = context.coloresMeteo;
+    final descripcion = periodo.descripcionCielo.isEmpty
+        ? 'Sin descripción del cielo'
+        : periodo.descripcionCielo;
+    final hijos = <Widget>[
+      if (periodo.probabilidadPrecipitacion != null)
+        PildoraDato(
+          icono: Icons.water_drop_outlined,
+          colorIcono: colores.precipitacion,
+          colorFondo: tema.colorScheme.surfaceContainer,
+          texto: formatearProbabilidad(periodo.probabilidadPrecipitacion),
+        ),
+      if (periodo.tieneViento)
+        PildoraViento(
+          direccion: periodo.vientoDireccion,
+          velocidad: periodo.vientoVelocidad,
+          colorFondo: tema.colorScheme.surfaceContainer,
+        ),
+      if (periodo.racha != null)
+        PildoraDato(
+          icono: Icons.speed,
+          colorFondo: tema.colorScheme.surfaceContainer,
+          texto: 'Racha ${formatearRacha(periodo.racha)}',
+        ),
+      if (periodo.cotaNieve != null)
+        PildoraDato(
+          icono: Icons.ac_unit,
+          colorFondo: tema.colorScheme.surfaceContainer,
+          texto: 'Nieve ${formatearCota(periodo.cotaNieve)}',
+        ),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: tema.colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              EscenaCielo(
+                codigo: periodo.codigoCielo,
+                descripcion: periodo.descripcionCielo,
+                tamano: 42,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      periodo.etiqueta,
+                      style: tema.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Tooltip(
+                      message: descripcion,
+                      child: Text(
+                        descripcion,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: tema.textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (hijos.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 6, children: hijos),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _MasDatos extends StatelessWidget {
+  const _MasDatos({required this.dia});
+
+  final DiaPrevision dia;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final hijos = <Widget>[
+      if (dia.humedadMax != null || dia.humedadMin != null)
+        PildoraDato(
+          icono: Icons.opacity,
+          texto:
+              'Humedad ${formatearHumedad(dia.humedadMax?.toDouble())} / ${formatearHumedad(dia.humedadMin?.toDouble())}',
+        ),
+      if (dia.uvMax != null)
+        PildoraDato(icono: Icons.wb_sunny_outlined, texto: 'UV ${dia.uvMax}'),
+      if (dia.cotaNievePrincipal != null)
+        PildoraDato(
+          icono: Icons.ac_unit,
+          texto: 'Cota ${formatearCota(dia.cotaNievePrincipal)}',
+        ),
+    ];
+
+    if (hijos.isEmpty) return const SizedBox.shrink();
+    return Theme(
+      data: tema.copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.only(bottom: 8),
+        title: Text('Más datos del día', style: tema.textTheme.labelLarge),
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Wrap(spacing: 8, runSpacing: 6, children: hijos),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _bloqueParaHora(int hora) => switch (hora) {
+  6 => '00-06',
+  12 => '06-12',
+  18 => '12-18',
+  24 => '18-24',
+  _ => '',
+};
+
+PeriodoValor? _periodoPorHora(List<PeriodoValor> valores, String bloque) {
+  for (final valor in valores) {
+    if (valor.periodo == bloque) return valor;
+  }
+  return null;
 }

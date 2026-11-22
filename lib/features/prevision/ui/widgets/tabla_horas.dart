@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/app_theme.dart';
 import '../../../../core/models/prevision.dart';
 import '../../../../core/utilidades/formato.dart';
 import '../../../../core/utilidades/iconos_meteo.dart';
@@ -9,6 +10,22 @@ class TablaHoras extends StatelessWidget {
 
   final List<HoraPrevision> horas;
   final DateTime? referencia;
+
+  static const _columnas = <_ColumnaHora>[
+    _ColumnaHora('Hora', 56, Alignment.centerLeft),
+    _ColumnaHora('Cielo', 48, Alignment.center),
+    _ColumnaHora('Temp.', 52, Alignment.center),
+    _ColumnaHora('Sens.', 52, Alignment.center),
+    _ColumnaHora('Hum.', 54, Alignment.center),
+    _ColumnaHora('Prec.', 60, Alignment.center),
+    _ColumnaHora('P. prec.', 58, Alignment.center),
+    _ColumnaHora('Nieve', 54, Alignment.center),
+    _ColumnaHora('P. nieve', 58, Alignment.center),
+    _ColumnaHora('Viento', 96, Alignment.centerLeft),
+    _ColumnaHora('Racha', 78, Alignment.center),
+  ];
+
+  static const _anchoTotal = 666.0;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +41,16 @@ class TablaHoras extends StatelessWidget {
     final cabeceraDias = dias
         .map((dia) => formatearDiaRelativo(dia, referencia: referencia))
         .join(' · ');
+
+    final grupos = <DateTime, List<HoraPrevision>>{};
+    for (final hora in horas) {
+      final dia = DateTime(
+        hora.fechaHora.year,
+        hora.fechaHora.month,
+        hora.fechaHora.day,
+      );
+      grupos.putIfAbsent(dia, () => []).add(hora);
+    }
 
     return Card(
       child: Padding(
@@ -76,32 +103,18 @@ class TablaHoras extends StatelessWidget {
             const SizedBox(height: 8),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              child: DataTable(
-                columnSpacing: 18,
-                horizontalMargin: 8,
-                headingRowHeight: 36,
-                dataRowMinHeight: 34,
-                dataRowMaxHeight: 40,
-                headingTextStyle: tema.textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: tema.colorScheme.onSurfaceVariant,
+              child: SizedBox(
+                width: _anchoTotal,
+                child: Column(
+                  children: [
+                    _cabecera(tema),
+                    for (final grupo in grupos.entries) ...[
+                      _bandaDia(tema, grupo.key),
+                      for (final hora in grupo.value)
+                        _fila(context, tema, hora),
+                    ],
+                  ],
                 ),
-                dataTextStyle: tema.textTheme.bodySmall,
-                columns: const [
-                  DataColumn(label: Text('Día')),
-                  DataColumn(label: Text('Hora')),
-                  DataColumn(label: Text('Cielo')),
-                  DataColumn(label: Text('Temp.')),
-                  DataColumn(label: Text('Sens.')),
-                  DataColumn(label: Text('Hum.')),
-                  DataColumn(label: Text('Prec.')),
-                  DataColumn(label: Text('P. prec.')),
-                  DataColumn(label: Text('Nieve')),
-                  DataColumn(label: Text('P. nieve')),
-                  DataColumn(label: Text('Viento')),
-                  DataColumn(label: Text('Racha')),
-                ],
-                rows: [for (var i = 0; i < horas.length; i++) _fila(tema, i)],
               ),
             ),
           ],
@@ -110,71 +123,133 @@ class TablaHoras extends StatelessWidget {
     );
   }
 
-  DataRow _fila(ThemeData tema, int indice) {
-    final hora = horas[indice];
-    final esPrimeraDelDia =
-        indice == 0 || !esMismoDia(horas[indice - 1].fechaHora, hora.fechaHora);
-    final esCambioDeDia = indice > 0 && esPrimeraDelDia;
-    final claveDia =
-        'dia-${hora.fechaHora.year}-${hora.fechaHora.month}-${hora.fechaHora.day}';
-
-    return DataRow(
-      color: esCambioDeDia
-          ? WidgetStatePropertyAll<Color?>(
-              tema.colorScheme.surfaceContainerHigh,
-            )
-          : null,
-      cells: [
-        DataCell(
-          esPrimeraDelDia
-              ? Text(
-                  formatearFechaCorta(hora.fechaHora),
-                  key: ValueKey(claveDia),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: tema.colorScheme.primary,
+  Widget _cabecera(ThemeData tema) {
+    return Container(
+      height: 34,
+      decoration: BoxDecoration(
+        color: tema.colorScheme.surfaceContainerHigh,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+      ),
+      child: Row(
+        children: [
+          for (final columna in _columnas)
+            SizedBox(
+              width: columna.ancho,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Align(
+                  alignment: columna.alineacion,
+                  child: Text(
+                    columna.etiqueta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tema.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: tema.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                )
-              : const SizedBox.shrink(),
-        ),
-        DataCell(Text(formatearHoraCorta(hora.hora))),
-        DataCell(
-          Tooltip(
-            message: hora.descripcionCielo.isEmpty
-                ? 'Sin descripción'
-                : hora.descripcionCielo,
-            child: Icon(
-              iconoDesdeEstado(hora.codigoCielo, hora.descripcionCielo),
-              size: 18,
-              color: tema.colorScheme.primary,
+                ),
+              ),
             ),
-          ),
-        ),
-        DataCell(
-          Text(
-            formatearTemperatura(hora.temperatura),
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: tema.colorScheme.tertiary,
-            ),
-          ),
-        ),
-        DataCell(Text(formatearTemperatura(hora.sensacion))),
-        DataCell(Text(formatearHumedad(hora.humedad))),
-        DataCell(Text(formatearPrecipitacion(hora.precipitacion))),
-        DataCell(Text(formatearProbabilidad(hora.probPrecipitacion))),
-        DataCell(Text(formatearPrecipitacion(hora.nieve))),
-        DataCell(Text(formatearProbabilidad(hora.probNieve))),
-        DataCell(
-          Text(
-            formatearViento(
-              hora.vientoVelocidad,
-              direccion: hora.vientoDireccion,
-            ),
-          ),
-        ),
-        DataCell(Text(formatearRacha(hora.racha))),
-      ],
+        ],
+      ),
     );
   }
+
+  Widget _bandaDia(ThemeData tema, DateTime dia) {
+    return Container(
+      key: ValueKey('banda-dia-${dia.year}-${dia.month}-${dia.day}'),
+      width: _anchoTotal,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      color: tema.colorScheme.surfaceContainerHigh,
+      child: Text(
+        formatearDiaRelativo(dia, referencia: referencia),
+        style: tema.textTheme.labelMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: tema.colorScheme.primary,
+        ),
+      ),
+    );
+  }
+
+  Widget _fila(BuildContext context, ThemeData tema, HoraPrevision hora) {
+    final colores = context.coloresMeteo;
+    final celdas = <Widget>[
+      _celda(_columnas[0], Text(formatearHoraCorta(hora.hora))),
+      _celda(
+        _columnas[1],
+        Tooltip(
+          message: hora.descripcionCielo.isEmpty
+              ? 'Sin descripción'
+              : hora.descripcionCielo,
+          child: Icon(
+            iconoDesdeEstado(hora.codigoCielo, hora.descripcionCielo),
+            size: 18,
+            color: tema.colorScheme.primary,
+          ),
+        ),
+      ),
+      _celda(
+        _columnas[2],
+        Text(
+          formatearTemperatura(hora.temperatura),
+          style: TextStyle(fontWeight: FontWeight.w700, color: colores.tempMax),
+        ),
+      ),
+      _celda(_columnas[3], Text(formatearTemperatura(hora.sensacion))),
+      _celda(_columnas[4], Text(formatearHumedad(hora.humedad))),
+      _celda(_columnas[5], Text(formatearPrecipitacion(hora.precipitacion))),
+      _celda(_columnas[6], Text(formatearProbabilidad(hora.probPrecipitacion))),
+      _celda(_columnas[7], Text(formatearPrecipitacion(hora.nieve))),
+      _celda(_columnas[8], Text(formatearProbabilidad(hora.probNieve))),
+      _celda(
+        _columnas[9],
+        Text(
+          formatearViento(
+            hora.vientoVelocidad,
+            direccion: hora.vientoDireccion,
+          ),
+        ),
+      ),
+      _celda(_columnas[10], Text(formatearRacha(hora.racha))),
+    ];
+
+    return Container(
+      key: ValueKey('fila-hora-${hora.fechaHora.toIso8601String()}'),
+      height: 36,
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: tema.colorScheme.outlineVariant.withValues(alpha: 0.4),
+          ),
+        ),
+      ),
+      child: Row(children: celdas),
+    );
+  }
+
+  Widget _celda(_ColumnaHora columna, Widget hijo) {
+    return SizedBox(
+      width: columna.ancho,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Align(
+          alignment: columna.alineacion,
+          child: DefaultTextStyle.merge(
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            child: hijo,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ColumnaHora {
+  const _ColumnaHora(this.etiqueta, this.ancho, this.alineacion);
+
+  final String etiqueta;
+  final double ancho;
+  final Alignment alineacion;
 }

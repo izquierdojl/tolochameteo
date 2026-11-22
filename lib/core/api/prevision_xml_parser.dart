@@ -49,6 +49,8 @@ PrevisionMunicipio parsearDiariaXml(XmlDocument documento) {
         estadoCielo: _periodosXml(dia, 'estado_cielo', descripcion: true),
         viento: _vientosXml(dia),
         rachaMax: _periodosXml(dia, 'racha_max'),
+        temperaturasHora: _muestrasXml(temperatura),
+        sensacionesHora: _muestrasXml(sensacion),
         tempMax: _numero(
           temperatura == null ? null : _texto(temperatura, 'maxima'),
         ),
@@ -213,6 +215,19 @@ List<PeriodoValor> _periodosXml(
       ),
     );
   }
+  return resultado;
+}
+
+List<MuestraTemperatura> _muestrasXml(XmlElement? elemento) {
+  if (elemento == null) return const [];
+  final resultado = <MuestraTemperatura>[];
+  for (final dato in _hijos(elemento, 'dato')) {
+    final hora = int.tryParse(dato.getAttribute('hora') ?? '');
+    final valor = _numero(dato.innerText);
+    if (hora == null || valor == null) continue;
+    resultado.add(MuestraTemperatura(hora: hora, valor: valor));
+  }
+  resultado.sort((a, b) => a.hora.compareTo(b.hora));
   return resultado;
 }
 
