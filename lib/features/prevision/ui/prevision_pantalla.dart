@@ -1,14 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/models/favorito.dart';
-import '../../../core/models/prevision.dart';
-import '../../../core/utilidades/formato.dart';
-import '../../../core/utilidades/iconos_meteo.dart';
 import '../../../core/widgets/estados.dart';
 import '../../favoritos/ui/favoritos_controller.dart';
 import 'prevision_controller.dart';
 import 'widgets/grafico_horas.dart';
+import 'widgets/pie_prevision.dart';
+import 'widgets/rango_termico_semanal.dart';
 import 'widgets/tabla_horas.dart';
 import 'widgets/tarjeta_dia.dart';
 
@@ -42,6 +40,16 @@ class _PrevisionPantallaState extends State<PrevisionPantalla> {
     final tema = Theme.of(context);
     final municipio = controlador.municipio;
     final favoritosMunicipios = favoritos.municipios;
+    final activa = controlador.pestana == 0
+        ? controlador.diaria
+        : controlador.horaria;
+    final activaConDatos =
+        activa != null &&
+            (controlador.pestana == 0
+                ? activa.dias.isNotEmpty
+                : activa.horas.isNotEmpty)
+        ? activa
+        : null;
 
     return RefreshIndicator(
       onRefresh: controlador.recargar,
@@ -120,31 +128,6 @@ class _PrevisionPantallaState extends State<PrevisionPantalla> {
                   },
                 ),
               ),
-            _CabeceraPrevision(
-              controlador: controlador,
-              esFavorito: favoritos.esFavorito(
-                TipoFavorito.municipio,
-                municipio.id,
-              ),
-              alAlternarFavorito: () async {
-                await favoritos.alternarMunicipio(municipio);
-                if (!context.mounted) return;
-                final ahora = favoritos.esFavorito(
-                  TipoFavorito.municipio,
-                  municipio.id,
-                );
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      ahora
-                          ? '${municipio.nombre} añadido a favoritos.'
-                          : '${municipio.nombre} quitado de favoritos.',
-                    ),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 12),
             SegmentedButton<int>(
               showSelectedIcon: false,
               segments: const [
@@ -168,161 +151,13 @@ class _PrevisionPantallaState extends State<PrevisionPantalla> {
               _ContenidoDiario(controlador: controlador)
             else
               _ContenidoHorario(controlador: controlador),
+            if (activaConDatos != null)
+              PiePrevision(
+                fuente: activaConDatos.fuente,
+                elaborado: activaConDatos.elaborado,
+              ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _CabeceraPrevision extends StatelessWidget {
-  const _CabeceraPrevision({
-    required this.controlador,
-    required this.esFavorito,
-    required this.alAlternarFavorito,
-  });
-
-  final PrevisionController controlador;
-  final bool esFavorito;
-  final VoidCallback alAlternarFavorito;
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    final municipio = controlador.municipio;
-    final diaria = controlador.diaria;
-    final hoy = diaria?.dias.isNotEmpty == true ? diaria!.dias.first : null;
-    final cargando = controlador.cargandoDiaria && diaria == null;
-    final error = controlador.errorDiaria;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        municipio?.nombre ?? 'Municipio',
-                        style: tema.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        '${municipio?.provincia ?? ''} · ${municipio?.comunidad ?? ''}',
-                        style: tema.textTheme.bodySmall?.copyWith(
-                          color: tema.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: esFavorito
-                      ? 'Quitar de favoritos'
-                      : 'Añadir a favoritos',
-                  onPressed: alAlternarFavorito,
-                  icon: Icon(
-                    esFavorito ? Icons.star : Icons.star_border,
-                    color: tema.colorScheme.primary,
-                  ),
-                ),
-              ],
-            ),
-            if (cargando) ...[
-              const SizedBox(height: 18),
-              const Center(child: CircularProgressIndicator()),
-            ] else if (error != null && diaria == null) ...[
-              const SizedBox(height: 12),
-              EstadoError(mensaje: error, alReintentar: controlador.recargar),
-            ] else if (hoy != null) ...[
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Icon(
-                    iconoDesdeEstado(hoy.codigoCielo, hoy.descripcionCielo),
-                    size: 52,
-                    color: tema.colorScheme.primary,
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          hoy.descripcionCielo.isEmpty
-                              ? 'Sin descripción'
-                              : hoy.descripcionCielo,
-                          style: tema.textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Máx. ${formatearTemperatura(hoy.tempMax)} · '
-                          'Mín. ${formatearTemperatura(hoy.tempMin)}',
-                          style: tema.textTheme.bodyMedium?.copyWith(
-                            color: tema.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (hoy.probabilidadPrecipitacion != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tema.colorScheme.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.water_drop_outlined,
-                            size: 18,
-                            color: tema.colorScheme.tertiary,
-                          ),
-                          Text(
-                            '${hoy.probabilidadPrecipitacion}%',
-                            style: tema.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  ChipFuente(
-                    texto: diaria?.fuente == FuentePrevision.opendata
-                        ? 'AEMET OpenData'
-                        : 'AEMET XML público',
-                    icono: Icons.cloud_outlined,
-                  ),
-                  if (diaria?.elaborado != null)
-                    Chip(
-                      visualDensity: VisualDensity.compact,
-                      avatar: const Icon(Icons.update, size: 16),
-                      label: Text(formatearActualizado(diaria!.elaborado)),
-                      labelStyle: tema.textTheme.labelSmall,
-                    ),
-                ],
-              ),
-            ],
-          ],
-        ),
       ),
     );
   }
@@ -352,10 +187,15 @@ class _ContenidoDiario extends StatelessWidget {
         mensaje: 'AEMET no ha devuelto días para este municipio.',
       );
     }
+    final rangoSemanal = rangoTermicoSemanal(diaria.dias);
     return Column(
       children: [
         for (var i = 0; i < diaria.dias.length; i++) ...[
-          TarjetaDia(dia: diaria.dias[i], indice: i),
+          TarjetaDia(
+            dia: diaria.dias[i],
+            indice: i,
+            rangoSemanal: rangoSemanal,
+          ),
           const SizedBox(height: 10),
         ],
       ],

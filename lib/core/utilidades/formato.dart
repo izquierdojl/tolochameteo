@@ -19,6 +19,9 @@ String formatearDiaSemana(DateTime fecha) =>
 String formatearDiaCorto(DateTime fecha) =>
     capitalizar(DateFormat('EEE d', 'es_ES').format(fecha));
 
+String formatearDiaMesCorto(DateTime fecha) =>
+    DateFormat('d MMM', 'es_ES').format(fecha);
+
 String formatearDiaMes(DateTime fecha) =>
     DateFormat("d 'de' MMMM", 'es_ES').format(fecha);
 
@@ -123,6 +126,11 @@ String formatearViento(double? velocidad, {String direccion = ''}) {
   final texto = velocidad == null ? '—' : '${_numero.format(velocidad)} km/h';
   if (direccion.isEmpty) return texto;
   return '$direccion $texto';
+}
+
+String formatearVelocidadCorta(double? valor) {
+  if (valor == null) return '—';
+  return _numero.format(valor);
 }
 
 String formatearRacha(double? valor) {

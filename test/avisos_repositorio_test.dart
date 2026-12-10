@@ -14,16 +14,16 @@ String fixture(String nombre) =>
 String feedCon({
   String enlace =
       'https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/'
-      'Z_CAP_20261122073907_AFAZ663901COCO2211.xml',
+      'Z_CAP_20351122073907_AFAZ663901COCO2211.xml',
   String titulo = 'Aviso. Nivel naranja. Costeros. Litoral cántabro',
   String resumen =
-      'Aviso de costeros de nivel naranja de 08:00 22-11-2026 CET (UTC+1) '
-      'a 11:59 22-11-2026 CET (UTC+1).',
+      'Aviso de costeros de nivel naranja de 08:00 22-11-2035 CET (UTC+1) '
+      'a 11:59 22-11-2035 CET (UTC+1).',
 }) =>
     '''
 <?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <updated>2026-11-22T08:02:29+00:00</updated>
+  <updated>2035-11-22T08:02:29+00:00</updated>
   <entry>
     <title>Estado completo de avisos para España</title>
     <summary>Estado completo</summary>
@@ -33,7 +33,7 @@ String feedCon({
     <title>$titulo</title>
     <summary>$resumen</summary>
     <link href="$enlace"/>
-    <updated>2026-11-22T08:02:29+00:00</updated>
+    <updated>2035-11-22T08:02:29+00:00</updated>
   </entry>
 </feed>
 ''';
@@ -58,9 +58,9 @@ class ClienteAvisosFake extends AemetAvisosCliente {
   Future<FeedAvisos> descargarFeed({String? ifModifiedSince}) async {
     llamadasFeed++;
     return FeedAvisos(
-      consultado: DateTime.utc(2026, 11, 22, 9),
+      consultado: DateTime.utc(2035, 11, 22, 9),
       contenido: feed,
-      lastModified: 'Sun, 22 Nov 2026 08:02:28 GMT',
+      lastModified: 'Thu, 22 Nov 2035 08:02:28 GMT',
     );
   }
 
@@ -118,7 +118,7 @@ void main() {
   test('descarga por fallback y asocia favoritos dentro y cerca', () async {
     final cliente = ClienteAvisosFake(
       feed: feedCon(),
-      caps: {'Z_CAP_20261122073907_AFAZ663901COCO2211.xml': capNaranja},
+      caps: {'Z_CAP_20351122073907_AFAZ663901COCO2211.xml': capNaranja},
     );
     final repositorio = AvisosRepositorio(cliente: cliente);
 
@@ -140,7 +140,7 @@ void main() {
   });
 
   test('extrae el CAP del tar.gz sin pedirlo por separado', () async {
-    const nombre = 'Z_CAP_20261122073907_AFAZ663901COCO2211.xml';
+    const nombre = 'Z_CAP_20351122073907_AFAZ663901COCO2211.xml';
     final archivo = Archive()
       ..addFile(
         ArchiveFile(nombre, capNaranja.length, utf8.encode(capNaranja)),
@@ -166,7 +166,7 @@ void main() {
   test('un favorito fuera del radio no se asocia', () async {
     final cliente = ClienteAvisosFake(
       feed: feedCon(),
-      caps: {'Z_CAP_20261122073907_AFAZ663901COCO2211.xml': capNaranja},
+      caps: {'Z_CAP_20351122073907_AFAZ663901COCO2211.xml': capNaranja},
     );
     final repositorio = AvisosRepositorio(cliente: cliente);
 
@@ -191,11 +191,11 @@ void main() {
 
   test('un aviso caducado se descarta', () async {
     final caducado = capNaranja
-        .replaceAll('2026-11-22', '2020-11-22')
-        .replaceAll('2026-11-23', '2020-11-23');
+        .replaceAll('2035-11-22', '2020-11-22')
+        .replaceAll('2035-11-23', '2020-11-23');
     final cliente = ClienteAvisosFake(
       feed: feedCon(),
-      caps: {'Z_CAP_20261122073907_AFAZ663901COCO2211.xml': caducado},
+      caps: {'Z_CAP_20351122073907_AFAZ663901COCO2211.xml': caducado},
     );
     final repositorio = AvisosRepositorio(cliente: cliente);
 
@@ -210,7 +210,7 @@ void main() {
   test('no duplica el mismo aviso si el feed repite la entrada', () async {
     final cliente = ClienteAvisosFake(
       feed: feedCon(),
-      caps: {'Z_CAP_20261122073907_AFAZ663901COCO2211.xml': capNaranja},
+      caps: {'Z_CAP_20351122073907_AFAZ663901COCO2211.xml': capNaranja},
     );
     final repositorio = AvisosRepositorio(cliente: cliente);
 
@@ -225,7 +225,7 @@ void main() {
   test('reutiliza la cache y respeta la recarga forzada', () async {
     final cliente = ClienteAvisosFake(
       feed: feedCon(),
-      caps: {'Z_CAP_20261122073907_AFAZ663901COCO2211.xml': capNaranja},
+      caps: {'Z_CAP_20351122073907_AFAZ663901COCO2211.xml': capNaranja},
     );
     final repositorio = AvisosRepositorio(cliente: cliente);
 
@@ -244,7 +244,7 @@ void main() {
   test('sin favoritos no asocia avisos pero conserva el total', () async {
     final cliente = ClienteAvisosFake(
       feed: feedCon(),
-      caps: {'Z_CAP_20261122073907_AFAZ663901COCO2211.xml': capNaranja},
+      caps: {'Z_CAP_20351122073907_AFAZ663901COCO2211.xml': capNaranja},
     );
     final repositorio = AvisosRepositorio(cliente: cliente);
 
