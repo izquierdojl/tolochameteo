@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/models/prevision.dart';
+import '../../../../core/utilidades/ancho.dart';
 import '../../../../core/utilidades/formato.dart';
 import '../../../../core/utilidades/iconos_meteo.dart';
+import 'vista_horas_compacta.dart';
 
 class TablaHoras extends StatelessWidget {
   const TablaHoras({super.key, required this.horas, this.referencia});
@@ -52,73 +54,121 @@ class TablaHoras extends StatelessWidget {
       grupos.putIfAbsent(dia, () => []).add(hora);
     }
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.table_chart_outlined,
-                    size: 18,
-                    color: tema.colorScheme.primary,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Detalle por horas',
-                    style: tema.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+    return LayoutBuilder(
+      builder: (context, restricciones) {
+        final compacto = esAnchoCompacto(restricciones.maxWidth);
+        return Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _titulo(tema, compacto, cabeceraDias),
+                const SizedBox(height: 8),
+                if (compacto)
+                  VistaHorasCompacta(horas: horas, referencia: referencia)
+                else
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: SizedBox(
+                      width: _anchoTotal,
+                      child: Column(
+                        children: [
+                          _cabecera(tema),
+                          for (final grupo in grupos.entries) ...[
+                            _bandaDia(tema, grupo.key),
+                            for (final hora in grupo.value)
+                              _fila(context, tema, hora),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
-                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  static const _nota =
+      'Hora local. La precipitación y la nieve se acumulan en la hora siguiente.';
+
+  Widget _titulo(ThemeData tema, bool compacto, String cabeceraDias) {
+    final titulo = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          Icons.table_chart_outlined,
+          size: 18,
+          color: tema.colorScheme.primary,
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            'Detalle por horas',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: tema.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+    final dias = Text(
+      cabeceraDias,
+      key: const ValueKey('tabla-horas-dias'),
+      style: tema.textTheme.bodySmall?.copyWith(
+        fontWeight: FontWeight.w600,
+        color: tema.colorScheme.primary,
+      ),
+    );
+    if (compacto) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [titulo, dias],
               ),
             ),
-            const SizedBox(height: 4),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                cabeceraDias,
-                key: const ValueKey('tabla-horas-dias'),
-                style: tema.textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: tema.colorScheme.primary,
-                ),
-              ),
-            ),
-            const SizedBox(height: 2),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                'Hora local. La precipitación y la nieve se acumulan en la '
-                'hora siguiente.',
-                style: tema.textTheme.bodySmall?.copyWith(
-                  color: tema.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: SizedBox(
-                width: _anchoTotal,
-                child: Column(
-                  children: [
-                    _cabecera(tema),
-                    for (final grupo in grupos.entries) ...[
-                      _bandaDia(tema, grupo.key),
-                      for (final hora in grupo.value)
-                        _fila(context, tema, hora),
-                    ],
-                  ],
-                ),
+            const Tooltip(
+              key: ValueKey('tabla-horas-nota'),
+              message: _nota,
+              triggerMode: TooltipTriggerMode.tap,
+              showDuration: Duration(seconds: 5),
+              child: Padding(
+                padding: EdgeInsets.all(4),
+                child: Icon(Icons.info_outline, size: 18),
               ),
             ),
           ],
         ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          titulo,
+          const SizedBox(height: 4),
+          dias,
+          const SizedBox(height: 2),
+          Text(
+            _nota,
+            style: tema.textTheme.bodySmall?.copyWith(
+              color: tema.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
   }
