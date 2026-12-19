@@ -14,5 +14,5 @@
 
 ## 3. Cierre
 
-- [ ] 3.1 Actualizar `openspec/specs` al archivar y comprobar `bash scripts/check_changes.sh`
-- [ ] 3.2 Ejecutar `npm run verify` en verde y probar manualmente en emulador a 360 dp y en escritorio, junto con el change de previsión horaria
+- [x] 3.1 Actualizar `openspec/specs` al archivar y comprobar `bash scripts/check_changes.sh`
+- [x] 3.2 Ejecutar `npm run verify` en verde y probar manualmente en emulador a 360 dp y en escritorio, junto con el change de previsión horaria
