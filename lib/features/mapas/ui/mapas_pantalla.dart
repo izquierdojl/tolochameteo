@@ -346,26 +346,38 @@ class _MapasPantallaState extends State<MapasPantalla> {
                         ),
                       ],
                     ),
-                  RichAttributionWidget(
-                    alignment: AttributionAlignment.bottomLeft,
-                    attributions: [
-                      TextSourceAttribution(
-                        'OpenStreetMap contributors',
-                        onTap: () =>
-                            _abrir('https://www.openstreetmap.org/copyright'),
+                  ExpandableAttributionLayer(
+                    alignment: Alignment.bottomLeft,
+                    expandedBuilder: (context) => Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
                       ),
-                      if (controlador.fuente == FuenteRadar.rainViewer)
-                        TextSourceAttribution(
-                          'RainViewer',
-                          onTap: () => _abrir('https://www.rainviewer.com/'),
-                        ),
-                      if (controlador.fuente == FuenteRadar.aemet)
-                        TextSourceAttribution(
-                          'AEMET',
-                          onTap: () =>
-                              _abrir('https://www.aemet.es/es/nota_legal'),
-                        ),
-                    ],
+                      child: Wrap(
+                        spacing: 12,
+                        runSpacing: 4,
+                        children: [
+                          _EnlaceAtribucion(
+                            texto: '© OpenStreetMap contributors',
+                            alTocar: () => _abrir(
+                              'https://www.openstreetmap.org/copyright',
+                            ),
+                          ),
+                          if (controlador.fuente == FuenteRadar.rainViewer)
+                            _EnlaceAtribucion(
+                              texto: 'RainViewer',
+                              alTocar: () =>
+                                  _abrir('https://www.rainviewer.com/'),
+                            ),
+                          if (controlador.fuente == FuenteRadar.aemet)
+                            _EnlaceAtribucion(
+                              texto: '© AEMET',
+                              alTocar: () =>
+                                  _abrir('https://www.aemet.es/es/nota_legal'),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -428,6 +440,31 @@ class _MapasPantallaState extends State<MapasPantalla> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _EnlaceAtribucion extends StatelessWidget {
+  const _EnlaceAtribucion({required this.texto, required this.alTocar});
+
+  final String texto;
+  final VoidCallback alTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return InkWell(
+      onTap: alTocar,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Text(
+          texto,
+          style: tema.textTheme.labelMedium?.copyWith(
+            color: tema.colorScheme.primary,
+            decoration: TextDecoration.underline,
+          ),
+        ),
+      ),
     );
   }
 }
