@@ -1,9 +1,8 @@
 # syntax=docker/dockerfile:1
 
-# Flutter 3.50.1 fijado para que la web de la imagen coincida con el CI.
+# La versión de Flutter sale de .fvmrc, igual que en el CI.
 FROM --platform=linux/amd64 debian:bookworm-slim AS build
 
-ARG FLUTTER_VERSION=3.50.1
 ENV FLUTTER_HOME=/opt/flutter
 ENV PATH="${FLUTTER_HOME}/bin:${PATH}"
 ENV PUB_CACHE=/root/.pub-cache
@@ -18,7 +17,9 @@ RUN apt-get update \
       zip \
     && rm -rf /var/lib/apt/lists/*
 
-RUN curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
+COPY .fvmrc /tmp/.fvmrc
+RUN FLUTTER_VERSION="$(sed -n 's/.*"flutter": *"\([0-9.]*\)".*/\1/p' /tmp/.fvmrc)" \
+    && curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
       -o /tmp/flutter.tar.xz \
     && tar -xJf /tmp/flutter.tar.xz -C /opt \
     && rm /tmp/flutter.tar.xz \

@@ -94,7 +94,7 @@ class InicioController extends ChangeNotifier {
   }
 
   Future<void> _cargarEstacion(Favorito favorito, int generacion) async {
-    if (!_configuracion.tieneApiKey && !_configuracion.usarServidor) {
+    if (!_configuracion.puedeConsultarEstaciones) {
       _sinClave = true;
       return;
     }

@@ -15,8 +15,8 @@ meteo.jlizquierdo.com
       /aemet-avisos/    → proxy (feed CAP público, sin clave)
 ```
 
-La clave de AEMET vive solo en el `.env` del VPS. Las compilaciones nativas privadas
-llevan el token familiar embebido desde GitHub Secrets; la web lo pide una vez. Ningún
+La clave de AEMET vive solo en el `.env` del VPS. Las apps y la
+web piden el token familiar una vez; las releases públicas no lo incluyen. Ningún
 dispositivo guarda la clave de AEMET. Todo el tráfico público va por HTTPS.
 
 ## 1. DNS y puertos
@@ -59,12 +59,11 @@ Si además quieres servir la app web, usa el `docker-compose.yml` completo y
 enruta `/` a la web y `/aemet-*` al proxy (ver más abajo).
 
 
-El repositorio es **privado**. Clónalo con tu clave SSH o con un token de acceso:
+El repositorio es público:
 
 ```bash
 sudo mkdir -p /opt/tolochameteo
-sudo git clone git@github.com:izquierdojl/tolochameteo.git /opt/tolochameteo
-# o: sudo git clone https://<TOKEN>@github.com/izquierdojl/tolochameteo.git /opt/tolochameteo
+sudo git clone https://github.com/izquierdojl/tolochameteo.git /opt/tolochameteo
 cd /opt/tolochameteo
 
 cp .env.example .env
@@ -72,8 +71,7 @@ chmod 600 .env
 nano .env
 ```
 
-Rellena el `.env` con la clave de AEMET y el **mismo token** que ya está configurado
-en el GitHub Secret `PROXY_TOKEN` (el que llevan las apps nativas):
+Rellena el `.env` con la clave de AEMET y el token familiar que escribirás en las apps:
 
 ```dotenv
 AEMET_API_KEY=eyJ...tu_clave_real...
@@ -106,9 +104,8 @@ sudo chmod 600 /opt/tolochameteo/.env
 sudo nano /opt/tolochameteo/.env
 ```
 
-No generes otro token si quieres que los APK ya publicados funcionen: el token del
-`.env` debe coincidir con el GitHub Secret `PROXY_TOKEN`. Si lo cambias, actualiza el
-secret, vuelve a publicar la app o escribe el nuevo token manualmente en Ajustes.
+El token del `.env` debe coincidir con el guardado en cada dispositivo. Si lo cambias,
+escribe el nuevo en **Ajustes → Servidor central**. No lo guardes en GitHub.
 
 Si las imágenes de GHCR son privadas, autentica Docker con un token que tenga
 `read:packages`:
@@ -173,19 +170,18 @@ curl -sS https://meteo.jlizquierdo.com/ | grep -o '<title>[^<]*</title>'
 
 ## 5. Configurar la app
 
-- Android/iOS/Linux/Windows: las releases nativas privadas ya llevan la URL
-  `https://meteo.jlizquierdo.com` y el token del proxy, inyectado desde el GitHub
-  Secret `PROXY_TOKEN`. No hay que configurar nada; en **Ajustes → Servidor central**
-  se puede comprobar que está activo.
+- Android/iOS/Linux/Windows: la URL `https://meteo.jlizquierdo.com` ya viene
+  propuesta. Pega el token una vez en **Ajustes → Servidor central** y pulsa
+  «Probar servidor».
 - Web: abre `https://meteo.jlizquierdo.com`, entra en Ajustes y pega el token una vez
   por navegador. El modo servidor se activa solo porque la web usa el mismo origen.
-- Si compilas un APK manualmente y quieres que ya salga configurado:
+- Si compilas un APK solo para ti y quieres que ya salga configurado (no lo publiques):
   ```bash
   flutter build apk --release \
     --dart-define=AEMET_SERVER_URL=https://meteo.jlizquierdo.com \
     --dart-define=PROXY_TOKEN="$(cat ~/keystores/tolochameteo/proxy_token.txt)"
   ```
-  No commitees el token: pásalo solo por `--dart-define` o desde el secret de CI.
+  No commitees el token: pásalo solo por `--dart-define`.
 
 ## 6. Seguridad y mantenimiento
 
@@ -193,9 +189,9 @@ curl -sS https://meteo.jlizquierdo.com/ | grep -o '<title>[^<]*</title>'
 - El proxy no registra la clave ni las query strings; solo método, ruta y estado.
 - Apache redirige HTTP a HTTPS y envía HSTS; los contenedores solo escuchan en
   `127.0.0.1`. La app rechaza URLs `http://` salvo localhost para pruebas.
-- El token queda embebido en los APK/binarios nativos privados: cualquiera que tenga
-  el binario puede extraerlo. Es un token de acceso al proxy, no la clave de AEMET;
-  si se filtra, rótalo y actualiza el secret y las apps.
+- Los binarios publicados no llevan el token, porque cualquiera podría extraerlo. Las
+  releases hasta la 0.9.2 sí lo incluían: aquel token debe estar rotado. Si el actual se
+  filtra, rótalo y cámbialo en los dispositivos.
 - `PROXY_TOKEN` debe ser largo y aleatorio. Si un dispositivo se pierde, cámbialo:
   ```bash
   openssl rand -hex 32

@@ -66,6 +66,9 @@ Descarga el APK de la última release:
 Al estar fuera de Play Store, Android pedirá permitir la instalación desde el
 navegador o el gestor de archivos.
 
+A partir de ahí la app avisa cuando hay una versión nueva y, si quieres, la descarga,
+la verifica y abre el instalador. Puedes comprobarlo a mano en **Ajustes → Acerca de**.
+
 ### Linux y Windows
 
 - **Linux**: `tolochameteo-amd64.deb` (Debian/Ubuntu),
@@ -75,7 +78,8 @@ navegador o el gestor de archivos.
   `tolochameteo-windows-x64.zip` (portátil).
 
 Todos los paquetes están en la [última release](https://github.com/izquierdojl/tolochameteo/releases)
-con su checksum SHA-256.
+con su checksum SHA-256. La app avisa de las versiones nuevas y abre su página de
+descarga.
 
 ### iOS
 
@@ -112,6 +116,9 @@ Sin cuentas, sin telemetría y sin servidores propios de datos. La clave de AEME
 los favoritos y el tema se guardan en el dispositivo. La ubicación se solicita
 solo al pulsar «Cerca de mí» y no se almacena. Las notificaciones de avisos se
 generan en el dispositivo: no hay push ni se envían los favoritos a terceros.
+
+En Android, Linux y Windows, la app consulta en GitHub si hay una versión nueva, como
+mucho una vez al día y sin enviar tus datos. Puedes desactivarlo en Ajustes.
 
 Las notificaciones pueden retrasarse. En iOS el sistema decide cuándo ejecutar la
 comprobación y no se ejecuta con la app terminada; Linux, Windows y web solo

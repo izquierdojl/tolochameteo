@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/widgets/estados.dart';
+import '../../actualizaciones/ui/widgets/tarjeta_actualizaciones.dart';
 import '../../avisos/ui/avisos_controller.dart';
 import '../../avisos/ui/notificaciones_avisos_pantalla.dart';
 import 'acerca_de_pantalla.dart';
@@ -112,7 +113,7 @@ class _ConfiguracionPantallaState extends State<ConfiguracionPantalla> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (config.usarServidor)
+                if (config.servidorDisponible)
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
@@ -244,6 +245,7 @@ class _ConfiguracionPantallaState extends State<ConfiguracionPantalla> {
           alAlternarToken: () => setState(() => _ocultaToken = !_ocultaToken),
         ),
         const SizedBox(height: 16),
+        const TarjetaActualizaciones(),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -564,8 +566,15 @@ class _TarjetaServidor extends StatelessWidget {
                 if (config.usarServidor)
                   Chip(
                     visualDensity: VisualDensity.compact,
-                    avatar: const Icon(Icons.check_circle, size: 16),
-                    label: const Text('Activo'),
+                    avatar: Icon(
+                      config.faltaTokenServidor
+                          ? Icons.key_off_outlined
+                          : Icons.check_circle,
+                      size: 16,
+                    ),
+                    label: Text(
+                      config.faltaTokenServidor ? 'Falta el token' : 'Activo',
+                    ),
                   ),
               ],
             ),

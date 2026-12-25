@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'app/shell/shell_pantalla.dart';
 import 'app/theme/app_theme.dart';
@@ -17,9 +20,14 @@ import 'core/api/aemet_xml_cliente.dart';
 import 'core/catalogos/catalogo.dart';
 import 'core/repositorios/observacion_repositorio.dart';
 import 'core/repositorios/prevision_repositorio.dart';
+import 'core/servicios/actualizaciones.dart';
+import 'core/servicios/descarga_actualizacion.dart';
+import 'core/servicios/instalador.dart';
 import 'core/servicios/notificaciones_plugin.dart';
 import 'core/servicios/radar.dart';
 import 'core/servicios/ubicacion.dart';
+import 'features/actualizaciones/data/actualizaciones_repositorio.dart';
+import 'features/actualizaciones/ui/actualizaciones_controller.dart';
 import 'features/avisos/data/avisos_repositorio.dart';
 import 'features/avisos/data/configuracion_avisos_repositorio.dart';
 import 'features/avisos/data/estado_notificaciones_repositorio.dart';
@@ -130,6 +138,17 @@ Future<void> main() async {
     segundoPlano: ServicioSegundoPlanoWorkmanager(),
   );
   await notificacionesController.cargar();
+  final actualizaciones = ActualizacionesController(
+    modo: modoActualizacion(web: kIsWeb, plataforma: defaultTargetPlatform),
+    versionInstalada: (await PackageInfo.fromPlatform()).version,
+    repositorio: ActualizacionesRepositorio(),
+    servicio: ServicioActualizacionesGitHub(),
+    descargador: crearDescargadorActualizacion(),
+    instalador: const ServicioInstaladorAndroid(),
+    abrirEnlace: (enlace) =>
+        launchUrl(enlace, mode: LaunchMode.externalApplication),
+  );
+  await actualizaciones.cargar();
 
   runApp(
     TolochaMeteoApp(
@@ -142,9 +161,11 @@ Future<void> main() async {
       mapas: mapas,
       avisos: avisos,
       notificaciones: notificacionesController,
+      actualizaciones: actualizaciones,
     ),
   );
   unawaited(avisos.cargar());
+  unawaited(actualizaciones.comprobarAlAbrir());
 }
 
 class TolochaMeteoApp extends StatelessWidget {
@@ -159,6 +180,7 @@ class TolochaMeteoApp extends StatelessWidget {
     required this.mapas,
     required this.avisos,
     required this.notificaciones,
+    required this.actualizaciones,
   });
 
   final ConfiguracionController configuracion;
@@ -170,6 +192,7 @@ class TolochaMeteoApp extends StatelessWidget {
   final MapasController mapas;
   final AvisosController avisos;
   final NotificacionesAvisosController notificaciones;
+  final ActualizacionesController actualizaciones;
 
   @override
   Widget build(BuildContext context) {
@@ -184,6 +207,7 @@ class TolochaMeteoApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: mapas),
         ChangeNotifierProvider.value(value: avisos),
         ChangeNotifierProvider.value(value: notificaciones),
+        ChangeNotifierProvider.value(value: actualizaciones),
       ],
       child: Consumer<ConfiguracionController>(
         builder: (context, config, _) => MaterialApp(

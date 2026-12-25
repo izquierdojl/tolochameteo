@@ -69,6 +69,8 @@ UI: °C, km/h, mm, m, hPa y horas. Las fechas y números se muestran en español
 - Sin cuentas, telemetría ni backend de datos.
 - La clave de AEMET, los favoritos y el tema se guardan solo en el dispositivo.
 - La ubicación se solicita únicamente al pulsar «Cerca de mí» y no se almacena.
+- La app consulta la última versión en la API pública de GitHub, como mucho una vez cada
+  24 horas y sin enviar datos personales; se puede desactivar en Ajustes.
 - El servidor central es opcional y solo añade la clave de AEMET en un proxy de
   lectura; no guarda datos de usuario.
 

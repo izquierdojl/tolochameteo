@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/models/favorito.dart';
+import '../../features/actualizaciones/ui/widgets/aviso_actualizacion.dart';
 import '../../features/avisos/ui/aviso_detalle_pantalla.dart';
 import '../../features/avisos/ui/avisos_controller.dart';
 import '../../features/avisos/ui/avisos_pantalla.dart';
@@ -146,14 +147,21 @@ class _ShellPantallaState extends State<ShellPantalla>
           return LayoutBuilder(
             builder: (context, constraints) {
               final ancho = constraints.maxWidth >= 900;
-              final cuerpo = IndexedStack(
-                index: SeccionApp.values.indexOf(shell.seccion),
+              final cuerpo = Column(
                 children: [
-                  for (final seccion in SeccionApp.values)
-                    if (shell.visitada(seccion))
-                      _construir(seccion)
-                    else
-                      const SizedBox.shrink(),
+                  const AvisoActualizacion(),
+                  Expanded(
+                    child: IndexedStack(
+                      index: SeccionApp.values.indexOf(shell.seccion),
+                      children: [
+                        for (final seccion in SeccionApp.values)
+                          if (shell.visitada(seccion))
+                            _construir(seccion)
+                          else
+                            const SizedBox.shrink(),
+                      ],
+                    ),
+                  ),
                 ],
               );
 

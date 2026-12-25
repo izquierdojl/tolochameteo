@@ -12,6 +12,9 @@ bash scripts/check_openspec_config.sh
 echo "==> Changes OpenSpec"
 bash scripts/check_changes.sh
 
+echo "==> Token familiar fuera de las publicaciones"
+bash scripts/check_sin_token.sh
+
 echo "==> Formato"
 dart format --output=none --set-exit-if-changed lib test
 
