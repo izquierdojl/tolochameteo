@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../../actualizaciones/ui/actualizaciones_controller.dart';
+import '../../actualizaciones/ui/widgets/comprobar_actualizaciones.dart';
 
 class AcercaDePantalla extends StatefulWidget {
   const AcercaDePantalla({super.key});
@@ -28,6 +32,9 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final compruebaVersiones = context
+        .watch<ActualizacionesController>()
+        .soportado;
     return Scaffold(
       appBar: AppBar(title: const Text('Acerca de')),
       body: ListView(
@@ -63,6 +70,7 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
               ),
             ),
           ),
+          const ComprobarActualizaciones(),
           const SizedBox(height: 24),
           Card(
             child: Padding(
@@ -117,10 +125,13 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
                 ListTile(
                   leading: const Icon(Icons.privacy_tip_outlined),
                   title: const Text('Privacidad'),
-                  subtitle: const Text(
+                  subtitle: Text(
                     'Sin cuentas, sin telemetría y sin backend propio. Los '
                     'favoritos, la clave de AEMET y las preferencias de '
-                    'notificaciones se guardan en el dispositivo.',
+                    'notificaciones se guardan en el dispositivo.'
+                    '${compruebaVersiones ? ' La app consulta en GitHub si hay '
+                              'una versión nueva, sin enviar tus datos; puedes '
+                              'desactivarlo en Ajustes.' : ''}',
                   ),
                 ),
                 const Divider(height: 1),

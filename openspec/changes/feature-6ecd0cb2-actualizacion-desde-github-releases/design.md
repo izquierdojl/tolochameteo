@@ -45,7 +45,7 @@ token del proxy lo dejaría abierto y gastaría la cuota de AEMET.
 
 `ConfiguracionController` expone `servidorDisponible`: servidor activo y, además, token no
 vacío. `_aplicarClientes()`, Inicio y Estaciones usan ese valor; Ajustes sigue mostrando la
-preferencia. Sin token en nativo se aplica la rama de clave local. En la web del mismo
+preferencia y, si falta el token, deja editar la clave propia. Sin token en nativo se aplica la rama de clave local. En la web del mismo
 origen se conserva la petición de token, porque allí no hay acceso directo a OpenData.
 
 La preferencia guardada no se modifica, de modo que al escribir el token el servidor

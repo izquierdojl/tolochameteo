@@ -56,6 +56,11 @@ context: |
   sin push ni cuentas; Android comprueba en segundo plano con WorkManager e iOS best
   effort. Los avisos no sustituyen a los canales oficiales de emergencia.
 
+  Actualizaciones: Android, Linux y Windows consultan la última release en la API pública
+  de GitHub (como mucho cada 24 horas al abrir la app, desactivable, o a mano). Android
+  descarga e instala el APK verificado si el usuario lo pide; escritorio abre la release.
+  Las releases son públicas y nunca incluyen el token familiar.
+
   Proceso: commits convencionales (feat|fix|docs|infra|refactor|test|chore;
   BREAKING → major) en español. Ramas: main = producción, dev = integración y
   destino de los PR. La versión se prepara desde dev con prepare-release.yml (CI
@@ -99,8 +104,8 @@ rules:
       aplique.
     - >-
       No inventar APIs ni servicios: AEMET OpenData y XML público, además del feed
-      CAP, RainViewer, OpenStreetMap e INE/IGN son las fuentes acordadas; no hay
-      backend propio.
+      CAP, RainViewer, OpenStreetMap e INE/IGN son las fuentes acordadas, y GitHub
+      Releases para las actualizaciones; no hay backend propio.
     - >-
       Definir el comportamiento en estados de carga, error, sin clave de AEMET,
       sin conexión, sin permiso de ubicación y sin datos para una estación.

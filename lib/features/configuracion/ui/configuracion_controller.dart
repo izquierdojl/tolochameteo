@@ -17,6 +17,9 @@ class ConfiguracionController extends ChangeNotifier {
        _servidorPorDefecto = _normalizarUrlPorDefecto(servidorPorDefecto),
        _tokenPorDefecto = tokenPorDefecto.trim();
 
+  static const _mensajeFaltaToken =
+      'Falta el token familiar. Pídelo a quien administra el servidor.';
+
   static String _normalizarUrlPorDefecto(String valor) =>
       valor.trim().replaceFirst(RegExp(r'/+$'), '');
 
@@ -56,6 +59,10 @@ class ConfiguracionController extends ChangeNotifier {
   bool get esServidorMismoOrigen =>
       _usarServidor && _servidorUrl.trim().isEmpty;
   bool get servidorRelativoPorDefecto => !Uri.parse(_apiBaseDirecta).hasScheme;
+  bool get faltaTokenServidor => _usarServidor && _servidorToken.trim().isEmpty;
+  bool get servidorDisponible =>
+      _usarServidor && (!faltaTokenServidor || servidorRelativoPorDefecto);
+  bool get puedeConsultarEstaciones => servidorDisponible || tieneApiKey;
 
   Future<void> cargar() async {
     final resultados = await Future.wait<Object?>([
@@ -88,7 +95,7 @@ class ConfiguracionController extends ChangeNotifier {
   }
 
   void _aplicarClientes() {
-    if (_usarServidor) {
+    if (servidorDisponible) {
       final servidor = _servidorUrl.trim().replaceFirst(RegExp(r'/+$'), '');
       if (servidor.isEmpty) {
         _cliente.baseUrl = _apiBaseDirecta;
@@ -181,6 +188,12 @@ class ConfiguracionController extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+    if (activo && token.trim().isEmpty) {
+      _mensajeServidor = _mensajeFaltaToken;
+      _servidorCorrecto = false;
+      notifyListeners();
+      return false;
+    }
     if (activo && token.trim().length < 16) {
       _mensajeServidor = 'El token debe tener al menos 16 caracteres. Usa uno largo y aleatorio.';
       _servidorCorrecto = false;
@@ -208,6 +221,12 @@ class ConfiguracionController extends ChangeNotifier {
   Future<bool> probarServidor() async {
     if (!_usarServidor) {
       _mensajeServidor = 'Activa primero el modo servidor.';
+      _servidorCorrecto = false;
+      notifyListeners();
+      return false;
+    }
+    if (faltaTokenServidor) {
+      _mensajeServidor = _mensajeFaltaToken;
       _servidorCorrecto = false;
       notifyListeners();
       return false;

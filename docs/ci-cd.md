@@ -57,13 +57,14 @@ Cada paquete de escritorio lleva su checksum SHA-256.
 ## Secretos
 
 - `AEMET_API_KEY`: solo en el servidor o en el entorno local.
-- `PROXY_TOKEN`: token familiar del proxy; se inyecta con `--dart-define` en las
-  compilaciones nativas.
+- `PROXY_TOKEN`: token familiar del proxy; solo en el `.env` del servidor y en los
+  dispositivos. No es un secreto de GitHub: `scripts/check_sin_token.sh` hace fallar
+  la CI si vuelve a los workflows.
 - `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y
   `ANDROID_KEY_PASSWORD`: firma del APK.
 
-Nunca se commitean keystores, claves ni tokens. El token del proxy es extraíble
-de un APK; por eso la distribución nativa es privada.
+Nunca se commitean keystores, claves ni tokens. Las releases son
+públicas, así que ningún binario puede llevar el token del proxy.
 
 ## Docker y VPS
 

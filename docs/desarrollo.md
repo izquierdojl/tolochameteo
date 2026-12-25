@@ -53,7 +53,7 @@ flutter build web --release
 flutter build windows --release
 ```
 
-Para inyectar el servidor central en una compilación nativa:
+Para incluir el servidor central en una compilación solo para ti:
 
 ```bash
 flutter build apk --release \
@@ -61,7 +61,10 @@ flutter build apk --release \
   --dart-define=PROXY_TOKEN="$(cat ~/keystores/tolochameteo/proxy_token.txt)"
 ```
 
-No commitees el token: en CI se inyecta desde el secreto `PROXY_TOKEN`.
+No commitees el token ni publiques ese binario: las releases no lo llevan.
+
+Un APK compilado en local lleva la firma de depuración: Android no deja instalar encima
+el de las releases, así que la actualización desde la app fallará al confirmarla.
 
 ### Linux y clang
 
