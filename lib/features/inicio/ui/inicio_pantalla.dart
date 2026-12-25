@@ -118,8 +118,7 @@ class _InicioPantallaState extends State<InicioPantalla> {
               alAccion: () => widget.alExplorar(TipoFavorito.municipio),
             )
           else ...[
-            if (!config.usarServidor &&
-                !config.tieneApiKey &&
+            if (!config.puedeConsultarEstaciones &&
                 favoritos.estaciones.isNotEmpty) ...[
               Card(
                 color: tema.colorScheme.secondaryContainer,
@@ -130,8 +129,8 @@ class _InicioPantallaState extends State<InicioPantalla> {
                   ),
                   title: const Text('Estaciones sin clave de AEMET'),
                   subtitle: const Text(
-                    'Añade una clave gratuita en Ajustes para ver los datos '
-                    'observados de tus estaciones favoritas.',
+                    'Añade una clave gratuita o el token de tu servidor en '
+                    'Ajustes para ver los datos observados de tus estaciones.',
                   ),
                   trailing: TextButton(
                     onPressed: widget.alAjustes,

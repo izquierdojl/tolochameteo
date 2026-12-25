@@ -45,8 +45,9 @@ El proxy no registra la clave ni las query strings y solo permite lectura.
 - **Ajustes → Servidor central** permite activar el modo, comprobar la URL y el
   token.
 - La URL por defecto es `https://meteo.jlizquierdo.com`.
-- Las compilaciones nativas privadas inyectan el token desde el secreto
-  `PROXY_TOKEN`:
+- Las releases públicas no incluyen el token: cada dispositivo lo guarda una vez en
+  Ajustes.
+- Si compilas la app solo para ti, puedes incluirlo; no publiques ese binario:
 
 ```bash
 flutter build apk --release \
@@ -56,15 +57,15 @@ flutter build apk --release \
 
 - La web pública pide el token una vez por navegador y usa rutas relativas al
   mismo origen.
-- Sin token, la previsión sigue disponible por XML público; las estaciones
-  necesitan clave local o servidor.
+- Sin token, las apps nativas no llaman al servidor: la previsión usa el XML público
+  y las estaciones, la clave local si existe.
 
 ## Seguridad
 
 - Todo el tráfico público va por HTTPS; HSTS activo.
 - El token es un secreto familiar, no la clave de AEMET, y se puede rotar.
-- El token es extraíble de un APK: no se publican binarios fuera del círculo
-  privado.
+- Un token incrustado en un APK se puede extraer: los binarios publicados no lo
+  llevan y la CI lo comprueba.
 - Los contenedores escuchan solo en loopback; Apache publica el dominio.
 - Sin cuentas, sin telemetría y sin almacenamiento de datos de usuario.
 

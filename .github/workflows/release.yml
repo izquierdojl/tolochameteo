@@ -72,7 +72,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.50.1'
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
 
@@ -101,9 +101,7 @@ jobs:
           fi
 
       - name: APK
-        env:
-          PROXY_TOKEN: ${{ secrets.PROXY_TOKEN }}
-        run: flutter build apk --release --dart-define=PROXY_TOKEN="$PROXY_TOKEN"
+        run: flutter build apk --release
 
       - name: Preparar APK
         run: |
@@ -131,7 +129,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.50.1'
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
 
@@ -139,9 +137,7 @@ jobs:
         run: flutter pub get
 
       - name: Build iOS sin firmar
-        env:
-          PROXY_TOKEN: ${{ secrets.PROXY_TOKEN }}
-        run: flutter build ios --release --no-codesign --dart-define=PROXY_TOKEN="$PROXY_TOKEN"
+        run: flutter build ios --release --no-codesign
 
       - name: Empaquetar iOS
         run: |
@@ -170,7 +166,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.50.1'
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
 
@@ -183,9 +179,7 @@ jobs:
         run: flutter pub get
 
       - name: Build Linux
-        env:
-          PROXY_TOKEN: ${{ secrets.PROXY_TOKEN }}
-        run: flutter build linux --release --dart-define=PROXY_TOKEN="$PROXY_TOKEN"
+        run: flutter build linux --release
 
       - name: Empaquetar Linux
         run: |
@@ -245,7 +239,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.50.1'
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
 
@@ -253,9 +247,7 @@ jobs:
         run: flutter pub get
 
       - name: Build Windows
-        env:
-          PROXY_TOKEN: ${{ secrets.PROXY_TOKEN }}
-        run: flutter build windows --release --dart-define=PROXY_TOKEN="$env:PROXY_TOKEN"
+        run: flutter build windows --release
 
       - name: Empaquetar Windows
         shell: pwsh

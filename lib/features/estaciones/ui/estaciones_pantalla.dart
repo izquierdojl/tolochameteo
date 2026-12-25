@@ -40,7 +40,7 @@ class _EstacionesPantallaState extends State<EstacionesPantalla> {
       final config = context.read<ConfiguracionController>();
       if (controlador.estacion == null &&
           favoritos.estaciones.isNotEmpty &&
-          (config.tieneApiKey || config.usarServidor)) {
+          config.puedeConsultarEstaciones) {
         controlador.seleccionar(favoritos.estaciones.first.aEstacion());
       }
     });
@@ -54,9 +54,9 @@ class _EstacionesPantallaState extends State<EstacionesPantalla> {
     final tema = Theme.of(context);
     final estacion = controlador.estacion;
     final favoritosEstaciones = favoritos.estaciones;
-    final necesitaClaveLocal = !config.usarServidor && !config.tieneApiKey;
+    final necesitaClaveLocal = !config.puedeConsultarEstaciones;
     final necesitaTokenServidor =
-        config.usarServidor && config.servidorToken.trim().isEmpty;
+        config.servidorDisponible && config.faltaTokenServidor;
 
     return RefreshIndicator(
       onRefresh: controlador.recargar,
@@ -100,7 +100,7 @@ class _EstacionesPantallaState extends State<EstacionesPantalla> {
               mensaje:
                   'La previsión funciona sin clave, pero las observaciones de '
                   'las estaciones necesitan una clave gratuita de AEMET '
-                  'OpenData o un servidor central configurado.',
+                  'OpenData o el token de un servidor central.',
               accionTexto: 'Abrir Ajustes',
               alAccion: widget.alAjustes,
             ),

@@ -9,6 +9,7 @@ import 'package:tolochameteo/features/configuracion/data/configuracion_repositor
 import 'package:tolochameteo/features/configuracion/ui/configuracion_controller.dart';
 import 'package:tolochameteo/features/configuracion/ui/configuracion_pantalla.dart';
 
+import 'actualizaciones_test_helpers.dart';
 import 'avisos_test_helpers.dart';
 
 void main() {
@@ -27,10 +28,12 @@ void main() {
     );
     await avisos.cargar();
 
+    final actualizaciones = await controladorSinActualizaciones();
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: configuracion),
+          ChangeNotifierProvider.value(value: actualizaciones),
           ChangeNotifierProvider.value(value: avisos),
         ],
         child: MaterialApp(

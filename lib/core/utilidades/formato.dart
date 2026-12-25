@@ -95,6 +95,8 @@ String formatearRangoAviso(DateTime inicio, DateTime fin) {
   return '${formatearHoraConDia(desde)} – ${formatearHoraConDia(hasta)}';
 }
 
+String formatearTamano(int bytes) => '${_numero.format(bytes / 1000000)} MB';
+
 String formatearTemperatura(double? valor) {
   if (valor == null) return '—';
   final redondeado = valor.round();

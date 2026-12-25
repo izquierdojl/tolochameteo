@@ -33,8 +33,8 @@ web servida por ese dominio SHALL usar el mismo origen.
 #### Scenario: Primer arranque nativo
 
 - **WHEN** el usuario abre la app por primera vez y el servidor está desplegado
-- **THEN** el modo servidor está activo con `https://meteo.jlizquierdo.com` y solo
-  falta pegar el token familiar
+- **THEN** la URL `https://meteo.jlizquierdo.com` aparece ya propuesta en Ajustes y, para
+  usar el servidor, solo falta escribir el token familiar
 
 #### Scenario: Web en el dominio
 
@@ -55,25 +55,6 @@ SHALL NOT enviar ni almacenar la clave de AEMET en el dispositivo.
 
 - **WHEN** el token no coincide con el del servidor
 - **THEN** la app muestra un error específico de token y no uno de clave de AEMET
-
-### Requirement: Token incluido en las compilaciones privadas
-
-Las compilaciones nativas privadas SHALL incluir el token del proxy mediante
-configuración de compilación (GitHub Secret `PROXY_TOKEN`), no en el código fuente, para
-que la app funcione sin configuración manual. El token SHALL poder rotarse actualizando
-el secreto y reconstruyendo.
-
-#### Scenario: Primer arranque del APK privado
-
-- **WHEN** el usuario instala el APK privado de la familia
-- **THEN** la app ya apunta a `https://meteo.jlizquierdo.com` y lleva el token, sin
-  pedir configuración
-
-#### Scenario: Rotación del token
-
-- **WHEN** se cambia el token en el servidor y en el secreto de GitHub
-- **THEN** las compilaciones nuevas lo llevan y los dispositivos antiguos deben
-  actualizarse o introducir el nuevo token en Ajustes
 
 ### Requirement: El servidor y el tráfico usan HTTPS
 
@@ -137,3 +118,67 @@ restringidos y puertos Docker en loopback.
 
 - **WHEN** se cambia `PROXY_TOKEN` en el servidor y se reinicia el proxy
 - **THEN** los dispositivos con el token antiguo dejan de acceder y deben actualizarlo
+
+### Requirement: Binarios publicados sin token
+
+Los binarios y las imágenes publicados SHALL NOT contener el token familiar. La
+integración continua SHALL fallar si el flujo de publicación vuelve a incorporarlo.
+
+#### Scenario: Release pública
+
+- **WHEN** se publica una release nativa
+- **THEN** ninguno de sus binarios contiene el token familiar
+
+#### Scenario: Regresión en el flujo de publicación
+
+- **WHEN** un cambio vuelve a pasar el token a una compilación publicada
+- **THEN** la verificación de la CI falla e indica el motivo
+
+### Requirement: Funcionamiento nativo sin token
+
+Sin token familiar, las apps nativas SHALL comportarse como si el servidor central no
+estuviera configurado y SHALL NOT enviarle peticiones. SHALL usar la clave local de
+AEMET si existe.
+
+#### Scenario: Instalación nueva sin token ni clave
+
+- **WHEN** el usuario instala la app y abre una previsión y una estación
+- **THEN** la previsión se obtiene del XML público y Estaciones explica que puede usar una
+  clave gratuita de AEMET o el token de un servidor central, con acceso a Ajustes
+
+#### Scenario: Sin token pero con clave propia
+
+- **WHEN** el usuario guarda una clave válida de AEMET y no ha escrito ningún token
+- **THEN** las estaciones se consultan directamente a AEMET sin tener que desactivar el
+  servidor
+
+#### Scenario: Token escrito después
+
+- **WHEN** el usuario guarda un token válido con el servidor activo
+- **THEN** las consultas pasan a usar el servidor sin reiniciar la app
+
+#### Scenario: Probar el servidor sin token
+
+- **WHEN** el usuario pulsa «Probar servidor» sin haber escrito un token
+- **THEN** la app indica que falta el token y no hace ninguna petición
+
+### Requirement: Continuidad al dejar de incluir el token
+
+Al actualizar desde una versión con token incluido, la app SHALL conservar el token
+guardado en Ajustes, la clave local y los favoritos. Si el token solo estaba en el
+binario anterior, SHALL pedirlo donde haga falta.
+
+#### Scenario: Token guardado en el dispositivo
+
+- **WHEN** se actualiza una app cuyo token estaba guardado en Ajustes
+- **THEN** sigue usando ese token sin intervención del usuario
+
+#### Scenario: Token que solo estaba en el binario
+
+- **WHEN** se actualiza una app que nunca guardó el token
+- **THEN** la previsión sigue por XML público y Estaciones pide el token o una clave
+
+#### Scenario: Token rotado
+
+- **WHEN** el servidor rechaza un token antiguo guardado en el dispositivo
+- **THEN** la app muestra el error específico de token y permite cambiarlo en Ajustes

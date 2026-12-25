@@ -9,7 +9,7 @@ resume cómo está organizada; la constitución completa está en
 
 | Capa | Decisión |
 |---|---|
-| Framework | Flutter estable, versión fijada en CI (3.50.1). |
+| Framework | Flutter estable, versión fijada en `.fvmrc`. |
 | Lenguaje | Dart estricto con `flutter_lints`; `dart format`. |
 | Estado | `provider` con controladores `ChangeNotifier`. |
 | Red | `http`; clientes AEMET inyectables. |
@@ -29,7 +29,7 @@ lib/core/api/             clientes HTTP y parsers de AEMET
 lib/core/catalogos/       carga y búsqueda en los catálogos locales
 lib/core/models/          modelos inmutables
 lib/core/repositorios/    caché, fallback y composición de fuentes
-lib/core/servicios/       ubicación y radar
+lib/core/servicios/       ubicación, radar y actualizaciones
 lib/core/utilidades/      formato, iconos, climatología y orden
 lib/core/widgets/         widgets compartidos (estados, escena, viento, píldoras)
 lib/features/<feature>/   data + ui de cada pantalla
