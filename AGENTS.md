@@ -35,7 +35,7 @@ Funcionalidad de referencia:
 
 | Capa | Decisión |
 |---|---|
-| Framework | Flutter estable (versión fijada en CI: 3.50.1). |
+| Framework | Flutter estable (versión fijada en `.fvmrc`, que usan la CI y Docker). |
 | Lenguaje | Dart estricto con `flutter_lints`; `dart format` como formateador. |
 | Plataformas | Android, iOS, Linux, Windows y web (la web alimenta la imagen Docker). |
 | Estado | `provider` (suficiente para el alcance; sin gestores complejos). |

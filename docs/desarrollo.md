@@ -2,7 +2,8 @@
 
 ## Requisitos
 
-- Flutter 3.50.1 estable y Dart 3.14.
+- Flutter estable, en la versión de `.fvmrc`, y Dart 3.14. Para actualizarlo, cambia
+  ese número: la CI, las releases y la imagen Docker lo leen de ahí.
 - Node.js 24 y npm.
 - Para Android: JDK 21 y Android SDK.
 - Para Linux: clang, cmake, ninja, pkg-config, GTK 3, liblzma y libgeoclue.

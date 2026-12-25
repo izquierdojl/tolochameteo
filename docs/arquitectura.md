@@ -9,7 +9,7 @@ resume cómo está organizada; la constitución completa está en
 
 | Capa | Decisión |
 |---|---|
-| Framework | Flutter estable, versión fijada en CI (3.50.1). |
+| Framework | Flutter estable, versión fijada en `.fvmrc`. |
 | Lenguaje | Dart estricto con `flutter_lints`; `dart format`. |
 | Estado | `provider` con controladores `ChangeNotifier`. |
 | Red | `http`; clientes AEMET inyectables. |
