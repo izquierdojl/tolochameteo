@@ -12,6 +12,7 @@ import '../../features/estaciones/ui/estaciones_pantalla.dart';
 import '../../features/estaciones/ui/observacion_controller.dart';
 import '../../features/explorar/ui/explorar_controller.dart';
 import '../../features/explorar/ui/explorar_pantalla.dart';
+import '../../features/inicio/ui/inicio_controller.dart';
 import '../../features/inicio/ui/inicio_pantalla.dart';
 import '../../features/mapas/ui/mapas_pantalla.dart';
 import '../../features/prevision/ui/prevision_controller.dart';
@@ -60,6 +61,9 @@ class _ShellPantallaState extends State<ShellPantalla>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed || !mounted) return;
     context.read<AvisosController>().comprobarSiToca();
+    if (_shell.seccion == SeccionApp.inicio) {
+      context.read<InicioController>().actualizarAhora();
+    }
   }
 
   void _alPulsarNotificacion() {
@@ -90,7 +94,14 @@ class _ShellPantallaState extends State<ShellPantalla>
     );
   }
 
-  void _irA(SeccionApp seccion) => _shell.irA(seccion);
+  void _irA(SeccionApp seccion) {
+    final volverAInicio =
+        seccion == SeccionApp.inicio && _shell.seccion != SeccionApp.inicio;
+    _shell.irA(seccion);
+    if (volverAInicio) {
+      context.read<InicioController>().actualizarAhora();
+    }
+  }
 
   void _verMunicipio(Favorito favorito) {
     final controlador = context.read<PrevisionController>();

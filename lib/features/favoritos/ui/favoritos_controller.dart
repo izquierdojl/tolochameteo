@@ -11,6 +11,7 @@ class FavoritosController extends ChangeNotifier {
 
   final FavoritosRepositorio _repositorio;
   final List<Favorito> _favoritos = [];
+  String? _idPrincipal;
   bool _cargado = false;
 
   List<Favorito> get favoritos => List.unmodifiable(_favoritos);
@@ -21,12 +22,45 @@ class FavoritosController extends ChangeNotifier {
   bool get cargado => _cargado;
   bool get vacio => _favoritos.isEmpty;
 
+  Favorito? get municipioPrincipal {
+    final municipios = this.municipios;
+    if (municipios.isEmpty) return null;
+    for (final favorito in municipios) {
+      if (favorito.id == _idPrincipal) return favorito;
+    }
+    return municipios.first;
+  }
+
   Future<void> cargar() async {
     final guardados = await _repositorio.cargar();
+    final principalGuardado = await _repositorio.cargarPrincipal();
+    final principalValido =
+        principalGuardado != null &&
+        guardados.any(
+          (favorito) =>
+              favorito.tipo == TipoFavorito.municipio &&
+              favorito.id == principalGuardado,
+        );
+    _idPrincipal = principalValido ? principalGuardado : null;
+    if (principalGuardado != null && !principalValido) {
+      await _repositorio.guardarPrincipal(null);
+    }
     _favoritos
       ..clear()
       ..addAll(guardados);
     _cargado = true;
+    notifyListeners();
+  }
+
+  Future<void> elegirPrincipal(Favorito favorito) async {
+    if (favorito.tipo != TipoFavorito.municipio) return;
+    final existe = _favoritos.any(
+      (guardado) =>
+          guardado.tipo == TipoFavorito.municipio && guardado.id == favorito.id,
+    );
+    if (!existe || _idPrincipal == favorito.id) return;
+    _idPrincipal = favorito.id;
+    await _repositorio.guardarPrincipal(_idPrincipal);
     notifyListeners();
   }
 
@@ -38,7 +72,12 @@ class FavoritosController extends ChangeNotifier {
       (f) => f.tipo == TipoFavorito.municipio && f.id == municipio.id,
     );
     if (existente >= 0) {
-      _favoritos.removeAt(existente);
+      final quitado = _favoritos.removeAt(existente);
+      if (quitado.tipo == TipoFavorito.municipio &&
+          quitado.id == _idPrincipal) {
+        _idPrincipal = null;
+        await _repositorio.guardarPrincipal(null);
+      }
       await _persistir();
       return false;
     }
@@ -62,7 +101,13 @@ class FavoritosController extends ChangeNotifier {
   }
 
   Future<void> quitar(Favorito favorito) async {
+    final eraPrincipal =
+        favorito.tipo == TipoFavorito.municipio && favorito.id == _idPrincipal;
     _favoritos.removeWhere((f) => f.clave == favorito.clave);
+    if (eraPrincipal) {
+      _idPrincipal = null;
+      await _repositorio.guardarPrincipal(null);
+    }
     await _persistir();
   }
 

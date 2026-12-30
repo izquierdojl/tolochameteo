@@ -17,6 +17,9 @@ class TarjetaMunicipioInicio extends StatelessWidget {
     required this.cargando,
     required this.alAbrir,
     required this.alQuitar,
+    this.esPrincipal = false,
+    this.mostrarChincheta = false,
+    this.alElegirPrincipal,
   });
 
   final Favorito favorito;
@@ -25,6 +28,9 @@ class TarjetaMunicipioInicio extends StatelessWidget {
   final bool cargando;
   final VoidCallback alAbrir;
   final VoidCallback alQuitar;
+  final bool esPrincipal;
+  final bool mostrarChincheta;
+  final VoidCallback? alElegirPrincipal;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +74,20 @@ class TarjetaMunicipioInicio extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (mostrarChincheta)
+                    IconButton(
+                      tooltip: esPrincipal
+                          ? 'Se muestra en Ahora'
+                          : 'Mostrar en Ahora',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: alElegirPrincipal,
+                      icon: Icon(
+                        esPrincipal ? Icons.push_pin : Icons.push_pin_outlined,
+                      ),
+                      color: esPrincipal
+                          ? tema.colorScheme.primary
+                          : tema.colorScheme.onSurfaceVariant,
+                    ),
                   IconButton(
                     tooltip: 'Quitar de favoritos',
                     visualDensity: VisualDensity.compact,
