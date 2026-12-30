@@ -103,33 +103,35 @@ rules:
       Cada requisito usa el formato SHALL con cláusulas Given/When/Then cuando
       aplique.
     - >-
-      No inventar APIs ni servicios: AEMET OpenData y XML público, además del feed
-      CAP, RainViewer, OpenStreetMap e INE/IGN son las fuentes acordadas, y GitHub
-      Releases para las actualizaciones; no hay backend propio.
+      No inventar APIs ni servicios: AEMET OpenData y XML público, además del
+      feed CAP, RainViewer, OpenStreetMap e INE/IGN son las fuentes acordadas,
+      y GitHub Releases para las actualizaciones; no hay backend propio.
     - >-
       Definir el comportamiento en estados de carga, error, sin clave de AEMET,
       sin conexión, sin permiso de ubicación y sin datos para una estación.
     - >-
-      Toda pantalla que use mapas debe mostrar la atribución correspondiente y un
-      aviso de que requieren conexión.
+      Toda pantalla que use mapas debe mostrar la atribución correspondiente y
+      un aviso de que requieren conexión.
     - >-
       Las búsquedas por provincia, comunidad autónoma y cercanía deben ser
       verificables y no depender de que la API de AEMET esté disponible para el
       catálogo local.
     - >-
-      La clave de AEMET y los favoritos son datos locales: ningún requisito puede
-      implicar subirlos a un servidor ni compartirlos sin acción explícita.
+      La clave de AEMET y los favoritos son datos locales: ningún requisito
+      puede implicar subirlos a un servidor ni compartirlos sin acción
+      explícita.
   design:
     - >-
       Respetar la estructura: lib/app (tema, shell) · lib/core (api, catálogos,
       modelos, repositorios, servicios, utilidades, widgets) ·
-      lib/features/<feature> (data + ui) · server (proxy) · deploy (VPS y Apache).
+      lib/features/<feature> (data + ui) · server (proxy) · deploy (VPS y
+      Apache).
     - >-
       Sin lógica de negocio en widgets: las pantallas llaman a controladores,
       repositorios o servicios.
     - >-
-      Colores y tipografía solo desde el tema (lib/app/theme); nunca literales en
-      widgets.
+      Colores y tipografía solo desde el tema (lib/app/theme); nunca literales
+      en widgets.
     - >-
       Inyectar los servicios de plataforma (ubicación, clientes HTTP) para
       testear sin plugins ni red; usar fakes en los tests.
@@ -140,15 +142,15 @@ rules:
       Los mapas son una capa opcional: ninguna ruta de código debe fallar si el
       radar o las teselas no responden.
     - >-
-      El modo servidor central es opcional: la clave de AEMET vive en el servidor,
-      las apps guardan solo la URL y el token familiar, y el proxy de solo lectura
-      no registra la clave ni las query strings.
+      El modo servidor central es opcional: la clave de AEMET vive en el
+      servidor, las apps guardan solo la URL y el token familiar, y el proxy de
+      solo lectura no registra la clave ni las query strings.
   tasks:
     - >-
       Cada tarea termina con flutter analyze + flutter test en verde.
     - >-
-      Incluir tests unitarios de los parsers y de la lógica de catálogo, y widget
-      tests de los estados clave (vacío, sin clave, error, carga).
+      Incluir tests unitarios de los parsers y de la lógica de catálogo, y
+      widget tests de los estados clave (vacío, sin clave, error, carga).
     - >-
       Tareas de máximo 2 horas de trabajo; si son mayores, dividirlas.
 
@@ -156,8 +158,8 @@ operations:
   apply:
     guidance:
       - >-
-        Seguir el orden de tasks y marcar completadas solo cuando el código y los
-        tests existen.
+        Seguir el orden de tasks y marcar completadas solo cuando el código y
+        los tests existen.
       - >-
         No empezar el cambio siguiente sin archivar el actual.
       - >-
@@ -169,13 +171,15 @@ operations:
   archive:
     guidance:
       - >-
-        Verificar con git status que no queda nada sin commitear (código + specs).
+        Verificar con git status que no queda nada sin commitear (código +
+        specs).
       - >-
         Commitear en la rama de trabajo del change (dev o
         feature/<tipo>-<id8>-<slug>).
       - >-
         La versión se prepara con prepare-release.yml desde dev y se publica al
-        fusionar en main; no tocar la versión a mano salvo decisión explícita del
-        usuario.
+        fusionar en main; no tocar la versión a mano salvo decisión explícita
+        del usuario.
 githubCopilot:
   cloudAgent: true
+skillsScope: project
