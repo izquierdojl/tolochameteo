@@ -183,5 +183,83 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.star));
     expect(quitado, isTrue);
+    expect(find.byTooltip('Mostrar en Ahora'), findsNothing);
+    expect(find.byTooltip('Se muestra en Ahora'), findsNothing);
+  });
+
+  testWidgets('con dos o más municipios muestra la chincheta y sus estados', (
+    tester,
+  ) async {
+    var elegido = 0;
+    await tester.pumpWidget(
+      montar(
+        TarjetaMunicipioInicio(
+          favorito: favorito,
+          resumen: resumen(),
+          error: null,
+          cargando: false,
+          alAbrir: () {},
+          alQuitar: () {},
+          esPrincipal: true,
+          mostrarChincheta: true,
+          alElegirPrincipal: () => elegido++,
+        ),
+      ),
+    );
+    expect(find.byIcon(Icons.push_pin), findsOneWidget);
+    expect(find.byTooltip('Se muestra en Ahora'), findsOneWidget);
+    expect(find.byIcon(Icons.push_pin_outlined), findsNothing);
+
+    await tester.pumpWidget(
+      montar(
+        TarjetaMunicipioInicio(
+          favorito: favorito,
+          resumen: resumen(),
+          error: null,
+          cargando: false,
+          alAbrir: () {},
+          alQuitar: () {},
+          esPrincipal: false,
+          mostrarChincheta: true,
+          alElegirPrincipal: () => elegido++,
+        ),
+      ),
+    );
+    expect(find.byIcon(Icons.push_pin_outlined), findsOneWidget);
+    expect(find.byTooltip('Mostrar en Ahora'), findsOneWidget);
+    expect(find.byIcon(Icons.push_pin), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.push_pin_outlined));
+    expect(elegido, 1);
+  });
+
+  testWidgets('con dos chinchetas y nombre largo no desborda a 320 dp', (
+    tester,
+  ) async {
+    const largoTeruel = Favorito(
+      tipo: TipoFavorito.municipio,
+      id: '44190',
+      nombre: 'Nombre de municipio larguísimo de la provincia',
+      provincia: 'Teruel',
+      comunidad: 'Aragón',
+      latitud: 40.75,
+      longitud: -0.9,
+    );
+    await tester.pumpWidget(
+      montar(
+        TarjetaMunicipioInicio(
+          favorito: largoTeruel,
+          resumen: resumen(),
+          error: null,
+          cargando: false,
+          alAbrir: () {},
+          alQuitar: () {},
+          esPrincipal: false,
+          mostrarChincheta: true,
+          alElegirPrincipal: () {},
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
   });
 }

@@ -9,6 +9,7 @@ import '../../favoritos/ui/favoritos_controller.dart';
 import 'inicio_controller.dart';
 import 'widgets/rejilla_tarjetas_inicio.dart';
 import 'widgets/resumen_avisos_inicio.dart';
+import 'widgets/seccion_ahora.dart';
 import 'widgets/tarjeta_estacion_inicio.dart';
 import 'widgets/tarjeta_municipio_inicio.dart';
 
@@ -60,6 +61,7 @@ class _InicioPantallaState extends State<InicioPantalla> {
         .map((afectado) => afectado.favorito.clave)
         .toSet()
         .length;
+    final principal = favoritos.municipioPrincipal;
 
     return RefreshIndicator(
       onRefresh: inicio.recargar,
@@ -103,6 +105,16 @@ class _InicioPantallaState extends State<InicioPantalla> {
               favoritos: favoritosAfectados,
               esProximo: avisos.activos.isEmpty,
               alAbrir: widget.alAvisos,
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (principal != null) ...[
+            SeccionAhora(
+              favorito: principal,
+              hora: inicio.horaAhora,
+              cargando: inicio.cargandoAhora,
+              error: inicio.errorAhora,
+              alAbrir: () => widget.alVerMunicipio(principal),
             ),
             const SizedBox(height: 12),
           ],
@@ -159,6 +171,10 @@ class _InicioPantallaState extends State<InicioPantalla> {
                       resumen: inicio.resumenesMunicipios[favorito.clave],
                       error: inicio.errores[favorito.clave],
                       cargando: inicio.cargando,
+                      esPrincipal: favorito.id == principal?.id,
+                      mostrarChincheta: favoritos.municipios.length >= 2,
+                      alElegirPrincipal: () =>
+                          favoritos.elegirPrincipal(favorito),
                       alAbrir: () => widget.alVerMunicipio(favorito),
                       alQuitar: () async {
                         await favoritos.quitar(favorito);
