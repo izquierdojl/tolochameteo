@@ -191,11 +191,18 @@ jobs:
 
           PKGROOT="$PWD/pkgroot"
           rm -rf "$PKGROOT"
-          mkdir -p "$PKGROOT/DEBIAN" "$PKGROOT/opt/tolochameteo" "$PKGROOT/usr/bin" "$PKGROOT/usr/share/applications" "$PKGROOT/usr/share/icons/hicolor/1024x1024/apps"
+          mkdir -p "$PKGROOT/DEBIAN" "$PKGROOT/opt/tolochameteo" "$PKGROOT/usr/bin" "$PKGROOT/usr/share/applications" "$PKGROOT/usr/share/icons/hicolor"
           cp -r build/linux/x64/release/bundle/. "$PKGROOT/opt/tolochameteo/"
           ln -s /opt/tolochameteo/tolochameteo "$PKGROOT/usr/bin/tolochameteo"
-          install -Dm644 packaging/linux/tolochameteo.desktop "$PKGROOT/usr/share/applications/tolochameteo.desktop"
-          install -Dm644 packaging/linux/tolochameteo.png "$PKGROOT/usr/share/icons/hicolor/1024x1024/apps/tolochameteo.png"
+          install -Dm644 packaging/linux/com.izquierdojl.tolochameteo.desktop "$PKGROOT/usr/share/applications/com.izquierdojl.tolochameteo.desktop"
+          install -Dm644 packaging/linux/iconos/16x16/apps/com.izquierdojl.tolochameteo.png "$PKGROOT/usr/share/icons/hicolor/16x16/apps/com.izquierdojl.tolochameteo.png"
+          install -Dm644 packaging/linux/iconos/32x32/apps/com.izquierdojl.tolochameteo.png "$PKGROOT/usr/share/icons/hicolor/32x32/apps/com.izquierdojl.tolochameteo.png"
+          install -Dm644 packaging/linux/iconos/48x48/apps/com.izquierdojl.tolochameteo.png "$PKGROOT/usr/share/icons/hicolor/48x48/apps/com.izquierdojl.tolochameteo.png"
+          install -Dm644 packaging/linux/iconos/64x64/apps/com.izquierdojl.tolochameteo.png "$PKGROOT/usr/share/icons/hicolor/64x64/apps/com.izquierdojl.tolochameteo.png"
+          install -Dm644 packaging/linux/iconos/128x128/apps/com.izquierdojl.tolochameteo.png "$PKGROOT/usr/share/icons/hicolor/128x128/apps/com.izquierdojl.tolochameteo.png"
+          install -Dm644 packaging/linux/iconos/256x256/apps/com.izquierdojl.tolochameteo.png "$PKGROOT/usr/share/icons/hicolor/256x256/apps/com.izquierdojl.tolochameteo.png"
+          install -Dm644 packaging/linux/iconos/512x512/apps/com.izquierdojl.tolochameteo.png "$PKGROOT/usr/share/icons/hicolor/512x512/apps/com.izquierdojl.tolochameteo.png"
+          install -Dm644 packaging/linux/iconos/scalable/apps/com.izquierdojl.tolochameteo.svg "$PKGROOT/usr/share/icons/hicolor/scalable/apps/com.izquierdojl.tolochameteo.svg"
           sed "s/@VERSION@/$VERSION/" packaging/linux/control > "$PKGROOT/DEBIAN/control"
           dpkg-deb --root-owner-group --build "$PKGROOT" release/tolochameteo-amd64.deb
 
